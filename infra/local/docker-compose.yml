@@ -12,7 +12,7 @@ services:
     ports: ["5432:5432"]
     # Postgres 18+ mounts the volume at /var/lib/postgresql (data lives in 18/docker); /var/lib/postgresql/data fails
     volumes: ["pg-data:/var/lib/postgresql", "./postgres-init.sh:/docker-entrypoint-initdb.d/init.sh:ro"]
-    healthcheck: { test: ["CMD-SHELL", "pg_isready -U hofaa"], interval: 5s, retries: 10 }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U hofaa -d postgres"], interval: 5s, retries: 10 }
 
   mongo:
     image: mongo:8.0

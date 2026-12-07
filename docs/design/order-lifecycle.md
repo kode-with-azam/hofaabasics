@@ -1,3 +1,8 @@
+# Order lifecycle
+
+The states and transitions `Order` and `OrderStatus` enforce (Step 1.3). Any transition not drawn here throws.
+
+```mermaid
 stateDiagram-v2
   [*] --> PENDING: place
   PENDING --> CONFIRMED: saga completed, payment authorized (Phases 8, 8.9)
@@ -16,3 +21,4 @@ stateDiagram-v2
   DELIVERED --> [*]
   CANCELLED --> [*]
   REFUNDED --> [*]
+```

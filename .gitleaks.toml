@@ -1,0 +1,11 @@
+[extend]
+useDefault = true                      # keep every built-in rule
+
+[[rules]]
+id = "hofaa-literal-secret-in-config"
+description = "A literal password, secret, token or API key in a config file; use a ${PLACEHOLDER} instead"
+# Matches `password: hunter2hunter2`; skips `password: ${ORDERS_DB_PASSWORD}`, `<...>` and empty values.
+regex = '''(?i)(?:password|passwd|secret|token|api[_-]?key)\s*[:=]\s*["']?([^\s"'${<][^\s"']{5,})'''
+secretGroup = 1
+path = '''(?i)\.(?:ya?ml|properties|env|tfvars|json|toml|conf|ini)$'''   # config files only: Java code like `token = request...` is not a secret
+keywords = ["password", "passwd", "secret", "token", "apikey", "api_key", "api-key"]

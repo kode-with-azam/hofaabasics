@@ -1,6 +1,6 @@
 # Order lifecycle
 
-The states and transitions `Order` and `OrderStatus` enforce (Step 1.3). Any transition not drawn here throws.
+From the build guide: Phase 1. Six services, one platform starter, hexagonal inside each → Step 1.3 Write the domain without frameworks.
 
 ```mermaid
 stateDiagram-v2

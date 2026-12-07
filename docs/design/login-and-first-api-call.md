@@ -18,8 +18,8 @@ sequenceDiagram
   A->>K: POST token endpoint with code and code_verifier
   K-->>A: Access token (5 min) and refresh token
   A->>G: POST /api/orders with Authorization Bearer token
-  G->>G: Check signature, issuer and expiry; rate limit by user
+  G->>G: Check signature, issuer and expiry, rate limit by user
   G->>O: Forward the request with the same token
-  O->>O: Validate the token again; customerId = token sub
+  O->>O: Validate the token again, customerId = token sub
   O-->>A: 201 Created (through the gateway)
 ```

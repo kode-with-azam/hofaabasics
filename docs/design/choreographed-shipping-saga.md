@@ -28,5 +28,5 @@ sequenceDiagram
     I->>I: Release the reservation
     O->>O: Status REFUNDED
   end
-  Note over O,N: Every arrow is an event on Kafka; no service owns the whole flow
+  Note over O,N: Every arrow is an event on Kafka, no service owns the whole flow
 ```

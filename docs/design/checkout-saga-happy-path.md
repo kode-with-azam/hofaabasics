@@ -12,14 +12,14 @@ sequenceDiagram
   O->>O: Save order PENDING, saga STARTED, outbox ReserveStock (one transaction)
   O->>K: ReserveStock (inventory.commands)
   K->>I: ReserveStock
-  I->>I: UPDATE stock WHERE available >= qty; outbox StockReserved
+  I->>I: UPDATE stock WHERE available >= qty, outbox StockReserved
   I->>K: StockReserved (inventory.events)
   K->>O: StockReserved
-  O->>O: Saga STOCK_RESERVED; outbox ChargePayment
+  O->>O: Saga STOCK_RESERVED, outbox ChargePayment
   O->>K: ChargePayment (payment.commands)
   K->>P: ChargePayment
-  P->>P: Charge the provider (Phase 7); outbox PaymentSucceeded
+  P->>P: Charge the provider (Phase 7), outbox PaymentSucceeded
   P->>K: PaymentSucceeded (payment.events)
   K->>O: PaymentSucceeded
-  O->>O: Saga PAID then COMPLETED; order CONFIRMED; outbox OrderConfirmed
+  O->>O: Saga PAID then COMPLETED, order CONFIRMED, outbox OrderConfirmed
 ```

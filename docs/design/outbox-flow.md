@@ -15,7 +15,7 @@ sequenceDiagram
   API->>DB: INSERT orders and order_lines
   API->>DB: INSERT outbox row (OrderPlaced)
   API->>DB: COMMIT
-  Note over API: 201 to the customer; Kafka was never on this path
+  Note over API: 201 to the customer, Kafka was never on this path
   loop every 500 ms
     Relay->>DB: SELECT unpublished rows FOR UPDATE SKIP LOCKED LIMIT 100
     Relay->>K: send orders.events, key = orderId

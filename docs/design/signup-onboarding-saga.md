@@ -15,7 +15,7 @@ sequenceDiagram
   T->>T: reserve slug (unique), saga row STARTED
   T->>K: create realm shop-joes-bakery from the template
   T->>K: create owner user, role tenant-admin, required action VERIFY_EMAIL
-  T->>T: tenant TRIAL, trial_ends_at = now + 14 days; outbox TenantCreated
+  T->>T: tenant TRIAL, trial_ends_at = now + 14 days, outbox TenantCreated
   T-->>O: 202 with the new shop URL
   BUS->>SV: TenantCreated
   SV->>SV: create defaults (categories, tax settings, notification templates)

@@ -14,8 +14,8 @@ sequenceDiagram
   E->>G: forward, Host kept
   G->>T: by-host (only on a cache miss)
   T-->>G: joes-bakery, ACTIVE, realm shop-joes-bakery
-  G->>G: drop client X-Tenant-Id; set X-Tenant-Id: joes-bakery; token realm must match
+  G->>G: drop client X-Tenant-Id, set X-Tenant-Id: joes-bakery, token realm must match
   G->>S: GET /api/products  X-Tenant-Id: joes-bakery
-  S->>S: TenantContext = joes-bakery; Hibernate and RLS filter every query
+  S->>S: TenantContext = joes-bakery, Hibernate and RLS filter every query
   S-->>B: only Joe's products
 ```

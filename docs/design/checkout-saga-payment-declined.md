@@ -15,6 +15,6 @@ sequenceDiagram
   O->>O: Saga COMPENSATING
   O->>I: ReleaseStock
   I-->>O: StockReleased
-  O->>O: Saga CANCELLED; order CANCELLED; outbox OrderCancelled
+  O->>O: Saga CANCELLED, order CANCELLED, outbox OrderCancelled
   Note over O,P: If a reply never comes, the deadline job (Step 8.6) asks the provider by idempotency key before compensating
 ```

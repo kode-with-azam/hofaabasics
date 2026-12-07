@@ -11,7 +11,7 @@ sequenceDiagram
   participant R as Redis
   participant C as storefront-service
   B->>E: GET /api/products/LAP-001
-  E->>E: Flood cap; overwrite X-Real-IP; append to X-Forwarded-For; set X-Correlation-Id if missing
+  E->>E: Flood cap, overwrite X-Real-IP, append to X-Forwarded-For, set X-Correlation-Id if missing
   E->>G: Forward with X-Correlation-Id
   G->>R: Take a token from the bucket for this user or IP
   alt over the limit

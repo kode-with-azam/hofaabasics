@@ -14,7 +14,7 @@ sequenceDiagram
   participant P as payment-service
   C->>SP: POST /api/support/complaints (order 8f3c, NOT_RECEIVED, photo)
   SP->>OQ: OrderViews.findForCustomer(8f3c, customer), in process (owner check)
-  SP->>SP: save ticket C-1042, deadlines; outbox ComplaintOpened
+  SP->>SP: save ticket C-1042, deadlines, outbox ComplaintOpened
   SP-->>C: 201 C-1042
   K->>N: ComplaintOpened
   N->>A: "New complaint C-1042"

@@ -13,7 +13,7 @@ sequenceDiagram
   participant G as Gateway
   actor U as Suspended user
   A->>T: POST /api/admin/users/u-77/suspension (ABUSE, until 2027-01-31)
-  T->>T: check: same shop, target not a tenant admin; save; audit
+  T->>T: check: same shop, target not a tenant admin, save, audit
   T->>KC: disable user, log out all sessions
   T->>R: SET t:joes-bakery:suspended:u-77
   T->>BUS: UserSuspended

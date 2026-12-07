@@ -11,7 +11,7 @@ sequenceDiagram
   participant K as Kafka audit.events
   participant AU as insights-service (audit)
   A->>P: POST refund
-  P->>DB: BEGIN; update payment; insert outbox(PaymentRefunded); insert outbox(AuditRecorded); COMMIT
+  P->>DB: BEGIN, update payment, insert outbox(PaymentRefunded), insert outbox(AuditRecorded), COMMIT
   P-->>A: 200
   DB-->>K: outbox relay publishes both rows
   K->>AU: AuditRecorded (key = tenantId)

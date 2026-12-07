@@ -18,7 +18,7 @@ sequenceDiagram
   A->>O: Fulfil 2 of 3 lines
   O->>P: CapturePayment (2 lines, key 8f3c:capture)
   P->>PSP: capture partial amount
-  PSP-->>P: captured; the rest of the hold is released
+  PSP-->>P: captured, the rest of the hold is released
   P-->>O: PaymentCaptured
   O->>S: OrderReadyToShip
   S->>S: book label or courier

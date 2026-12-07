@@ -1,2 +1,9 @@
 server.port: 8080
 spring.application.name: order-service
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/orders
+    username: orders_svc
+    password: ${ORDERS_DB_PASSWORD}               # from infra/local/.env (Step 0.6), never a literal
+  jpa.open-in-view: false
+  flyway.enabled: false               # Phase 2 turns it on with the first migration

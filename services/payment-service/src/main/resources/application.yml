@@ -1,2 +1,9 @@
 server.port: 8082
 spring.application.name: payment-service
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/payment
+    username: payment_svc
+    password: ${PAYMENT_DB_PASSWORD}               # from infra/local/.env (Step 0.6), never a literal
+  jpa.open-in-view: false
+  flyway.enabled: false               # Phase 2 turns it on with the first migration

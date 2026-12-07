@@ -21,6 +21,7 @@
   </properties>
 
   <modules>
+    <module>platform/platform-starter</module>
     <module>services/order-service</module>
     <module>services/storefront-service</module>
     <module>services/inventory-service</module>
@@ -32,6 +33,11 @@
   <!-- One version of each shared library for every service (Step 1.1); services add them without <version>. -->
   <dependencyManagement>
     <dependencies>
+      <dependency>
+        <groupId>com.hofaabasics</groupId>
+        <artifactId>platform-starter</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+      </dependency>
       <dependency>
         <groupId>io.github.resilience4j</groupId>
         <artifactId>resilience4j-spring-boot4</artifactId>

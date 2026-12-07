@@ -1,2 +1,5 @@
 server.port: 8098
 spring.application.name: notification-service
+spring.mail:
+  host: localhost
+  port: 1025                          # Mailpit (Step 0.3)

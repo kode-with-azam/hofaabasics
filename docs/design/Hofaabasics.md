@@ -1,3 +1,6 @@
+# System context
+
+```mermaid
 flowchart LR
 shopper([Shopper]) -->|HTTPS| web[Angular storefront, branded per shop]
 admin([Shop admin]) -->|HTTPS| adminui[Angular admin area]
@@ -23,3 +26,4 @@ stripe -->|webhooks| gw
 partners -->|tracking webhooks| gw
 ops([Engineers]) --> obs[Grafana, Prometheus, Loki, Tempo]
 svcs -. telemetry .-> obs
+```

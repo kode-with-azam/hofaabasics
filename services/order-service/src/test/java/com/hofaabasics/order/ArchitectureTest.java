@@ -10,4 +10,5 @@ import com.tngtech.archunit.lang.ArchRule;
 class ArchitectureTest {
     @ArchTest static final ArchRule domainIsPure = HexagonalRules.DOMAIN_IS_PURE;
     @ArchTest static final ArchRule layers = HexagonalRules.LAYERS;
+    @ArchTest static final ArchRule auditedOnlyInApplication = HexagonalRules.AUDITED_ONLY_IN_APPLICATION;
 }

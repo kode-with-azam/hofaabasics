@@ -25,5 +25,12 @@ public final class HexagonalRules {
             .whereLayer("application").mayOnlyBeAccessedByLayers("adapter")
             .whereLayer("domain").mayOnlyBeAccessedByLayers("application", "adapter");
 
+    /** Aspect annotations belong on application services only (Step 1.7). */
+    public static final ArchRule AUDITED_ONLY_IN_APPLICATION =
+    com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods()
+            .that().areAnnotatedWith("com.hofaabasics.platform.aop.AuditedAction")
+            .should().beDeclaredInClassesThat().resideInAPackage("..application..")
+            .allowEmptyShould(true);
+            
     private HexagonalRules() {}
 }

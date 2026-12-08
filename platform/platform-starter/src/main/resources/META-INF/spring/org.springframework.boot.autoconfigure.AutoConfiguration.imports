@@ -1,1 +1,2 @@
 com.hofaabasics.platform.security.PlatformSecurityAutoConfiguration
+com.hofaabasics.platform.aop.PlatformAopAutoConfiguration

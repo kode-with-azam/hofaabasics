@@ -22,6 +22,7 @@
 
   <modules>
     <module>platform/platform-starter</module>
+    <module>platform/platform-test</module>
     <module>services/order-service</module>
     <module>services/storefront-service</module>
     <module>services/inventory-service</module>
@@ -36,6 +37,11 @@
       <dependency>
         <groupId>com.hofaabasics</groupId>
         <artifactId>platform-starter</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+      </dependency>
+      <dependency>
+        <groupId>com.hofaabasics</groupId>
+        <artifactId>platform-test</artifactId>
         <version>0.1.0-SNAPSHOT</version>
       </dependency>
       <dependency>
@@ -61,4 +67,27 @@
       </dependency>
     </dependencies>
   </dependencyManagement>
+  <build>
+    <plugins>
+      <!-- Step 1.4: a service may never depend on another service's jar -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>no-service-depends-on-another-service</id>
+            <goals><goal>enforce</goal></goals>
+            <configuration>
+              <rules>
+                <bannedDependencies>
+                  <excludes><exclude>com.hofaabasics:*-service</exclude></excludes>
+                  <message>A service must not depend on another service. Call it over HTTP or Kafka instead.</message>
+                </bannedDependencies>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.hofaabasics</groupId>
+    <artifactId>hofaabasics</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>platform-test</artifactId>
+  <name>Hofaabasics platform test</name>
+  <description>Shared test rules (Step 1.4). Services use it with test scope only.</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId>
+      <artifactId>archunit-junit5</artifactId>
+      <!-- the root pom manages it as test scope; here the rules are main code, so compile scope -->
+      <scope>compile</scope>
+    </dependency>
+  </dependencies>
+</project>

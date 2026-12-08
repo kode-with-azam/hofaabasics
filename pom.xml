@@ -18,6 +18,8 @@
 
   <properties>
     <java.version>25</java.version>
+    <mapstruct.version>1.6.3</mapstruct.version>
+    <spring-boot.version>4.2.0</spring-boot.version>   <!-- the same as the parent's version at the top -->
   </properties>
 
   <modules>
@@ -67,6 +69,19 @@
       </dependency>
     </dependencies>
   </dependencyManagement>
+    <!-- Every module gets these (Step 1.6) -->
+  <dependencies>
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <scope>provided</scope>          <!-- needed to compile, never packaged into the jar -->
+    </dependency>
+    <dependency>
+      <groupId>org.awaitility</groupId>
+      <artifactId>awaitility</artifactId>
+      <scope>test</scope>              <!-- wait for async results in tests instead of Thread.sleep -->
+    </dependency>
+  </dependencies>
   <build>
     <plugins>
       <!-- Step 1.4: a service may never depend on another service's jar -->
@@ -87,6 +102,21 @@
             </configuration>
           </execution>
         </executions>
+      </plugin>
+      <!-- Step 1.6: annotation processors in a fixed order (JDK 23+ no longer discovers them) -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <release>25</release>
+          <annotationProcessorPaths>
+            <path><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId><version>${lombok.version}</version></path>
+            <path><groupId>org.projectlombok</groupId><artifactId>lombok-mapstruct-binding</artifactId><version>0.2.0</version></path>
+            <path><groupId>org.mapstruct</groupId><artifactId>mapstruct-processor</artifactId><version>${mapstruct.version}</version></path>
+            <path><groupId>org.springframework.boot</groupId><artifactId>spring-boot-configuration-processor</artifactId><version>${spring-boot.version}</version></path>
+          </annotationProcessorPaths>
+          <compilerArgs><arg>-Amapstruct.defaultComponentModel=spring</arg></compilerArgs>
+        </configuration>
       </plugin>
     </plugins>
   </build>

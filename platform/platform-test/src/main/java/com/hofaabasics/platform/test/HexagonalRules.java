@@ -31,6 +31,12 @@ public final class HexagonalRules {
             .that().areAnnotatedWith("com.hofaabasics.platform.aop.AuditedAction")
             .should().beDeclaredInClassesThat().resideInAPackage("..application..")
             .allowEmptyShould(true);
-            
+    
+    /** Only the platform may define a @RestControllerAdvice (Step 1.9). */
+    public static final ArchRule NO_OWN_CONTROLLER_ADVICE = noClasses()
+        .that().resideOutsideOfPackage("com.hofaabasics.platform..")
+        .should().beAnnotatedWith("org.springframework.web.bind.annotation.RestControllerAdvice")
+        .allowEmptyShould(true);
+
     private HexagonalRules() {}
 }

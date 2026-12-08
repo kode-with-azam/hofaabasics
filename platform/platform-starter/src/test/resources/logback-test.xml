@@ -1,0 +1,8 @@
+<configuration>
+  <!-- Tests only: show warnings and errors from Spring and libraries, nothing from our expected error-path tests -->
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder><pattern>%d{HH:mm:ss} %-5level %logger{30} - %msg%n</pattern></encoder>
+  </appender>
+  <logger name="com.hofaabasics.platform.web.GlobalExceptionHandler" level="OFF"/>
+  <root level="WARN"><appender-ref ref="CONSOLE"/></root>
+</configuration>

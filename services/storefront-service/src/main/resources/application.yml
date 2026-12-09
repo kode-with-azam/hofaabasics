@@ -11,6 +11,10 @@ spring:
   jpa:
     open-in-view: false
     hibernate.ddl-auto: validate
+    properties:
+      org.hibernate.envers.audit_table_suffix: _history     # price -> price_history
+      org.hibernate.envers.default_schema: pricing           # history tables live next to the data
+      org.hibernate.envers.store_data_at_delete: true
   mongodb.uri: mongodb://localhost:27017/catalog       # the catalog module (Step 2.4)
   data.redis: { host: localhost, port: 6379, timeout: 500ms }   # carts and the cache (Phase 5)
   threads.virtual.enabled: true

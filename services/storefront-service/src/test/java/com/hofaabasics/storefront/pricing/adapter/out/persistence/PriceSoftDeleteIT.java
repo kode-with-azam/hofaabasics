@@ -29,6 +29,7 @@ class PriceSoftDeleteIT {
 
     @Autowired PriceJpaRepository prices;
     @Autowired JdbcTemplate jdbc;
+    @Autowired PriceRecycleBin bin;
 
     @BeforeEach
     void clean() { jdbc.update("DELETE FROM pricing.price"); }   // tests may hard-delete; the app can't
@@ -55,8 +56,8 @@ class PriceSoftDeleteIT {
 
         var id = prices.findDeleted("hofaa").getFirst().getId();
 
-        assertThat(prices.restore(id, "hofaa", "admin-2")).isEqualTo(1);
-        assertThat(prices.findBySku("SKU-1")).get().extracting(PriceEntity::getUpdatedBy).isEqualTo("admin-2");
+        assertThat(bin.restore(id)).isTrue();
+        assertThat(prices.findBySku("SKU-1")).get().extracting(PriceEntity::getDeletedBy).isNull();
         assertThat(prices.findDeleted("hofaa")).isEmpty();
     }
 
@@ -81,7 +82,7 @@ class PriceSoftDeleteIT {
 
         var id = prices.findDeleted("hofaa").getFirst().getId();
 
-        assertThatThrownBy(() -> prices.restore(id, "hofaa", "admin-1"))   // two live SKU-1 rows would break ux_price_live
+        assertThatThrownBy(() -> bin.restore(id))            // two live SKU-1 rows would break ux_price_live
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 }

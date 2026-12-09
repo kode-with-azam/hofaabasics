@@ -11,12 +11,15 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.SQLRestriction;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Table(schema = "pricing", name = "price")
 @SQLRestriction("deleted_at IS NULL")   // Hibernate adds this to every JPA query and lazy load
+@Audited
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+
 class PriceEntity extends AuditedEntity {
     @Id private UUID id;
     private String sku;
@@ -35,5 +38,6 @@ class PriceEntity extends AuditedEntity {
     }
 
     void softDelete(String actor) { deletedAt = Instant.now(); deletedBy = actor; }
-    
+    void changeListCents(long cents) { listCents = cents; }
+    void clearDeletion()             { deletedBy = null; }   // 2nd half of restore: a normal JPA update, so Envers records it
 }

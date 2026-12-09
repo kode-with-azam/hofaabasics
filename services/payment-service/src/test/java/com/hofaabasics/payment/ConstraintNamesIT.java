@@ -2,7 +2,11 @@ package com.hofaabasics.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Set;
+
 import com.hofaabasics.platform.test.ConstraintNames;
+import com.hofaabasics.platform.test.StandardColumns;
+
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +31,13 @@ class ConstraintNamesIT {
     void everyConstraintAndIndexIsNamed() throws Exception {
         assertThat(ConstraintNames.violations(dataSource, "payment"))
                 .as("rename these in a new migration (pk_/uk_/ux_/fk_/ck_/ex_/ix_)")
+                .isEmpty();
+    }
+
+    @Test
+    void everyBusinessTableHasTheStandardColumns() throws Exception {
+        assertThat(StandardColumns.violations(dataSource, Set.of(), "inventory"))   // "payment" in payment-service
+                .as("add the standard columns, or exempt the table here with a reason")
                 .isEmpty();
     }
 }

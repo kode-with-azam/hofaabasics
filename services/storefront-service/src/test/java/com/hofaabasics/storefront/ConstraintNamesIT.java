@@ -2,7 +2,11 @@ package com.hofaabasics.storefront;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Set;
+
 import com.hofaabasics.platform.test.ConstraintNames;
+import com.hofaabasics.platform.test.StandardColumns;
+
 import org.testcontainers.mongodb.MongoDBContainer;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
@@ -31,6 +35,16 @@ class ConstraintNamesIT {
     void everyConstraintAndIndexIsNamed() throws Exception {
         assertThat(ConstraintNames.violations(dataSource, "pricing", "users"))
                 .as("rename these in a new migration (pk_/uk_/ux_/fk_/ck_/ex_/ix_)")
+                .isEmpty();
+    }
+
+    @Test
+    void everyBusinessTableHasTheStandardColumns() throws Exception {
+        var exempt = Set.of(
+                "pricing.price_history",      // Envers history: revinfo records who, when and which shop
+                "pricing.revinfo");           // Envers revisions: has actor and tenant_id of its own
+        assertThat(StandardColumns.violations(dataSource, exempt, "pricing", "users"))
+                .as("add the standard columns, or exempt the table here with a reason")
                 .isEmpty();
     }
 }

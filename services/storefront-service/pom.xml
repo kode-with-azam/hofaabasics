@@ -187,6 +187,11 @@
 	    	<groupId>org.hibernate.orm</groupId>
     		<artifactId>hibernate-envers</artifactId>
 		</dependency>
+		<dependency>
+            <groupId>com.hofaabasics</groupId>
+            <artifactId>platform-test</artifactId>
+            <scope>test</scope>
+        </dependency>
 	</dependencies>
 	<dependencyManagement>
 		<dependencies>

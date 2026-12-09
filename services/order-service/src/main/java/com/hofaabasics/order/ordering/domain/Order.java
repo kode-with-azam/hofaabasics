@@ -21,7 +21,7 @@ public final class Order {
 
     public static Order place(CustomerId customer, List<OrderLine> lines) {
         Objects.requireNonNull(customer, "customer");
-        if (lines == null || lines.isEmpty()) throw new IllegalArgumentException("Order needs at least one line");
+        if (lines == null || lines.isEmpty()) throw new EmptyOrder();
         return new Order(OrderId.newId(), customer, lines, OrderStatus.PENDING, null);
     }
 
@@ -44,7 +44,7 @@ public final class Order {
 
     private void moveTo(OrderStatus next) {
         if (!status.canMoveTo(next)) {
-            throw new IllegalStateException("Order " + id.value() + " cannot go from " + status + " to " + next);
+            throw new OrderStateConflict(id, status, next);
         }
         status = next;
     }

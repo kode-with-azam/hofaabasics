@@ -9,6 +9,7 @@ import com.hofaabasics.order.ordering.domain.port.in.PlaceOrderUseCase;
 import com.hofaabasics.order.ordering.domain.port.out.EventPublisher;
 import com.hofaabasics.order.ordering.domain.port.out.OrderRepository;
 import com.hofaabasics.order.ordering.domain.port.out.PriceLookup;
+import com.hofaabasics.order.ordering.domain.UnknownProduct;
 import com.hofaabasics.platform.money.Money;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +31,7 @@ public class PlaceOrderService implements PlaceOrderUseCase {
         List<OrderLine> lines = command.quantitiesBySku().entrySet().stream()
                 .map(e -> {
                     Money price = current.get(e.getKey());
-                    if (price == null) throw new IllegalArgumentException("Unknown product: " + e.getKey());
+                    if (price == null) throw new UnknownProduct(e.getKey());
                     return new OrderLine(e.getKey(), e.getValue(), price);
                 })
                 .toList();

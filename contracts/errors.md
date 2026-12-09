@@ -9,10 +9,10 @@ Every error is RFC 9457 Problem Details (`application/problem+json`) with `type`
 | No or invalid token | 401 | `UNAUTHENTICATED` |
 | Role, permission, plan or suspension | 403 | `FORBIDDEN`, `FEATURE_NOT_IN_PLAN`, `ACCOUNT_SUSPENDED` |
 | Not found, or belongs to another shop or customer | 404 | `NOT_FOUND` (never 403 here: do not reveal that it exists) |
-| Business conflict, lost update, duplicate | 409 | `OUT_OF_STOCK`, `PRICE_CHANGED`, `LIMIT_REACHED`, `CONCURRENT_UPDATE`, `DUPLICATE` |
+| Business conflict, lost update, duplicate | 409 | `OUT_OF_STOCK`, `PRICE_CHANGED`, `LIMIT_REACHED`, `CONCURRENT_UPDATE`, `DUPLICATE` , `ORDER_STATE_CONFLICT` |
 | `If-Match` no longer current | 412 | `STALE_EDIT` |
 | Upload too large | 413 | `PAYLOAD_TOO_LARGE` |
-| Valid request the rules refuse | 422 | `MINIMUM_ORDER`, `IDEMPOTENCY_KEY_REUSED` |
+| Valid request the rules refuse | 422 | `MINIMUM_ORDER`, `IDEMPOTENCY_KEY_REUSED`, `EMPTY_ORDER`, `UNKNOWN_PRODUCT` |
 | Rate limit | 429 | `RATE_LIMITED` with `Retry-After` |
 | Dependency down, circuit open, bulkhead full | 503 | `DEPENDENCY_UNAVAILABLE` with `Retry-After` |
 | Anything else | 500 | `INTERNAL_ERROR` |

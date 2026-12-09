@@ -29,7 +29,7 @@ class PlaceOrderServiceTest {
 
     @Test void refusesAnUnknownProductAndSavesNothing() {
         assertThatThrownBy(() -> service.place(new PlaceOrderCommand(new CustomerId("alice-sub"), Map.of("NOPE-1", 1))))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(UnknownProduct.class);
         assertThat(saved).isEmpty();
         assertThat(published).isEmpty();
     }

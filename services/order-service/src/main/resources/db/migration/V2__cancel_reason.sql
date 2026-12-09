@@ -1,0 +1,1 @@
+ALTER TABLE orders.orders ADD COLUMN cancel_reason VARCHAR(200);

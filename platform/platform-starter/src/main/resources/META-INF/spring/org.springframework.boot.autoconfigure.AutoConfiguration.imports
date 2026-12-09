@@ -2,3 +2,4 @@ com.hofaabasics.platform.security.PlatformSecurityAutoConfiguration
 com.hofaabasics.platform.aop.PlatformAopAutoConfiguration
 com.hofaabasics.platform.web.PlatformWebAutoConfiguration
 com.hofaabasics.platform.flyway.PlatformFlywayAutoConfiguration
+com.hofaabasics.platform.data.PlatformDataAutoConfiguration

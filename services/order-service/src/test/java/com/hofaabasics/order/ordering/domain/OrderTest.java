@@ -20,7 +20,7 @@ class OrderTest {
     }
 
     @Test void placeRefusesAnEmptyOrder() {
-        assertThatThrownBy(() -> Order.place(alice, List.of())).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> Order.place(alice, List.of())).isInstanceOf(EmptyOrder.class);
     }
 
     @Test void linesCannotBeChangedFromOutside() {
@@ -37,7 +37,7 @@ class OrderTest {
     @Test void confirmTwiceIsRefused() {
         Order order = Order.place(alice, twoLines);
         order.confirm();
-        assertThatThrownBy(order::confirm).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(order::confirm).isInstanceOf(OrderStateConflict.class);
     }
 
     @Test void cancelKeepsTheReason() {
@@ -50,7 +50,7 @@ class OrderTest {
     @Test void aCancelledOrderCannotBeConfirmed() {
         Order order = Order.place(alice, twoLines);
         order.cancel("payment failed");
-        assertThatThrownBy(order::confirm).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(order::confirm).isInstanceOf(OrderStateConflict.class);
     }
 
     @Test void cancelNeedsAReason() {

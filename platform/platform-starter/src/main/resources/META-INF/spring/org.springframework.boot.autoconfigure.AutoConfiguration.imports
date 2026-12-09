@@ -3,3 +3,5 @@ com.hofaabasics.platform.aop.PlatformAopAutoConfiguration
 com.hofaabasics.platform.web.PlatformWebAutoConfiguration
 com.hofaabasics.platform.flyway.PlatformFlywayAutoConfiguration
 com.hofaabasics.platform.data.PlatformDataAutoConfiguration
+com.hofaabasics.platform.data.PlatformAuditorAutoConfiguration
+com.hofaabasics.platform.data.PlatformMongoAutoConfiguration

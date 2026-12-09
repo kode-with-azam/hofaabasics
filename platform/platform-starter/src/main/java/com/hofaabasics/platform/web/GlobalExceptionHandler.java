@@ -3,6 +3,8 @@ package com.hofaabasics.platform.web;
 import com.hofaabasics.platform.aop.FeatureNotInPlan;
 import com.hofaabasics.platform.error.DomainException;
 import com.hofaabasics.platform.error.ErrorKind;
+import com.hofaabasics.platform.error.ConstraintErrors;
+
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -33,6 +35,12 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 @Slf4j
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
+    private final ConstraintErrors constraintErrors;
+
+    public GlobalExceptionHandler(ConstraintErrors constraintErrors) {
+        this.constraintErrors = constraintErrors;
+    }
+
     @ExceptionHandler(DomainException.class)
     ProblemDetail domain(DomainException e) {
         log.info("{}: {}", e.code(), e.getMessage());
@@ -59,10 +67,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.FORBIDDEN, "FORBIDDEN", "You are not allowed to do this", Map.of());
     }
 
-    @ExceptionHandler(DataIntegrityViolationException.class)     // Step 2.10 turns named constraints into named codes
-    ProblemDetail integrity(DataIntegrityViolationException e) {
-        log.info("constraint violation: {}", e.getMostSpecificCause().getClass().getSimpleName());
-        return problem(HttpStatus.CONFLICT, "DUPLICATE", "This conflicts with existing data", Map.of());
+    @ExceptionHandler(DataIntegrityViolationException.class)     // Step 2.10: a named constraint becomes a named code
+    ProblemDetail integrity(DataIntegrityViolationException e) {  // MongoDB's DuplicateKeyException is a subclass, so it lands here too
+        String code = constraintErrors.codeFor(e);
+        log.info("{}: constraint {}", code, constraintErrors.constraintName(e).orElse("unknown"));   // the name stays in the log
+        return problem(HttpStatus.CONFLICT, code, "This conflicts with existing data", Map.of());
     }
 
     @ExceptionHandler(ResourceAccessException.class)             // a downstream call failed; Phase 7 adds circuit breaker and bulkhead

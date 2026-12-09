@@ -14,7 +14,9 @@ public class PlatformWebAutoConfiguration {
 
     /** Spring Boot's own Problem Details handler steps aside when this bean exists. */
     @Bean
-    GlobalExceptionHandler globalExceptionHandler() { return new GlobalExceptionHandler(); }
+    GlobalExceptionHandler globalExceptionHandler(ConstraintErrors constraintErrors) {   // Spring passes the bean defined below
+        return new GlobalExceptionHandler(constraintErrors);
+    }
 
     // Collects every module's ConstraintCodes bean into one lookup
     @Bean

@@ -3,16 +3,22 @@ package com.hofaabasics.platform.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.hofaabasics.platform.aop.FeatureNotInPlan;
+import com.hofaabasics.platform.error.ConstraintErrors;
 import com.hofaabasics.platform.error.DomainException;
 import com.hofaabasics.platform.error.ErrorKind;
+
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ProblemDetail;
 
 class GlobalExceptionHandlerTest {
-    private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
+   
+    private final GlobalExceptionHandler handler = new GlobalExceptionHandler(
+                new ConstraintErrors(List.of(() -> Map.of("ux_price_live", "SKU_EXISTS"))));
 
     static class OutOfStock extends DomainException {   // what a service's domain will define
         OutOfStock(String sku, int available) {
@@ -59,4 +65,25 @@ class GlobalExceptionHandlerTest {
             assertThat(GlobalExceptionHandler.statusOf(kind)).isNotNull();
         }
     }
+
+    @Test
+    void aNamedConstraintBecomesItsCode() {
+        var e = new DataIntegrityViolationException("could not execute statement", new java.sql.SQLException(
+                "ERROR: duplicate key value violates unique constraint \"ux_price_live\""));
+
+        ProblemDetail pd = handler.integrity(e);
+
+        assertThat(pd.getStatus()).isEqualTo(409);
+        assertThat(pd.getProperties()).containsEntry("code", "SKU_EXISTS");
+        assertThat(pd.toString()).doesNotContain("ux_price_live");   // internal names never leave the service
+    }
+
+    @Test
+    void anUnmappedConstraintFallsBackToDataConflict() {
+        var e = new DataIntegrityViolationException("could not execute statement", new java.sql.SQLException(
+                "ERROR: new row violates check constraint \"ck_something_new\""));
+
+        assertThat(handler.integrity(e).getProperties()).containsEntry("code", "DATA_CONFLICT");
+    }
+    
 }

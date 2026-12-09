@@ -22,9 +22,14 @@ class ProductDocument {
     private String description;
     private Map<String, String> attributes = new HashMap<>();
     private boolean active;
+    private boolean deleted;                     // always written (true/false), so the partial unique index can filter on it
+    private Instant deletedAt;
+    private String deletedBy;
     @Version private Long version;               // optimistic locking, like the SQL tables
     @CreatedDate private Instant createdAt;
     @CreatedBy private String createdBy;
     @LastModifiedDate private Instant updatedAt;
     @LastModifiedBy private String updatedBy;
+    void softDelete(String actor) { deleted = true;  deletedAt = Instant.now(); deletedBy = actor; }
+    void restore()                { deleted = false; deletedAt = null;          deletedBy = null; }
 }

@@ -16,7 +16,6 @@ import org.testcontainers.mongodb.MongoDBContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
-// Storefront needs both databases to start: Postgres (pricing, users) and Mongo (catalog)
 @SpringBootTest(properties = "STOREFRONT_DB_PASSWORD=not-used-in-tests")
 @Testcontainers
 class PriceSoftDeleteIT {

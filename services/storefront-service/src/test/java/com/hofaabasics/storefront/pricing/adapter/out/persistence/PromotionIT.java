@@ -2,6 +2,7 @@ package com.hofaabasics.storefront.pricing.adapter.out.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +17,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mongodb.MongoDBContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
+
+import com.hofaabasics.platform.error.ConstraintErrors;
 
 @SpringBootTest(properties = "STOREFRONT_DB_PASSWORD=not-used-in-tests")
 @Testcontainers
@@ -34,6 +37,7 @@ class PromotionIT {
 
     @Autowired PromotionJpaRepository promotions;
     @Autowired JdbcTemplate jdbc;
+    @Autowired ConstraintErrors constraintErrors;   // import com.hofaabasics.platform.error.ConstraintErrors
 
     @BeforeEach
     void clean() { jdbc.update("DELETE FROM pricing.promotion"); }
@@ -94,5 +98,14 @@ class PromotionIT {
 
         assertThat(promotions.findActive("SKU-1", JAN_1)).get()
                 .extracting(PromotionEntity::getSaleCents).isEqualTo(1299L);
+    }
+
+    @Test
+    void theRealOverlapErrorMapsToItsCode() {
+        promotions.save(PromotionEntity.plan("SKU-1", 1499, JAN_1, JAN_8));
+
+        var error = catchThrowable(() -> promotions.save(PromotionEntity.plan("SKU-1", 1299, JAN_1, JAN_15)));
+
+        assertThat(constraintErrors.codeFor(error)).isEqualTo("PROMOTION_OVERLAPS");
     }
 }

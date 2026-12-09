@@ -2,6 +2,7 @@ package com.hofaabasics.storefront.catalog.adapter.out.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,8 @@ import org.testcontainers.mongodb.MongoDBContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
+import com.hofaabasics.platform.error.ConstraintErrors;
+
 @SpringBootTest(properties = "STOREFRONT_DB_PASSWORD=not-used-in-tests")
 @Testcontainers
 class ProductSoftDeleteIT {
@@ -30,7 +33,8 @@ class ProductSoftDeleteIT {
 
     @Autowired ProductMongoRepository products;
     @Autowired MongoTemplate template;
-
+    @Autowired ConstraintErrors constraintErrors;   // import com.hofaabasics.platform.error.ConstraintErrors
+    
     @BeforeEach
     void clean() { products.deleteAll(); }   // removes documents, keeps the indexes
 
@@ -99,5 +103,14 @@ class ProductSoftDeleteIT {
         deleted.restore();
 
         assertThatThrownBy(() -> products.save(deleted)).isInstanceOf(DuplicateKeyException.class);
+    }
+
+    @Test
+    void theRealMongoDuplicateMapsToItsCode() {
+        products.save(product("SKU-1"));
+
+        var error = catchThrowable(() -> products.save(product("SKU-1")));
+
+        assertThat(constraintErrors.codeFor(error)).isEqualTo("SKU_EXISTS");
     }
 }

@@ -9,7 +9,8 @@ Every error is RFC 9457 Problem Details (`application/problem+json`) with `type`
 | No or invalid token | 401 | `UNAUTHENTICATED` |
 | Role, permission, plan or suspension | 403 | `FORBIDDEN`, `FEATURE_NOT_IN_PLAN`, `ACCOUNT_SUSPENDED` |
 | Not found, or belongs to another shop or customer | 404 | `NOT_FOUND` (never 403 here: do not reveal that it exists) |
-| Business conflict, lost update, duplicate | 409 | `OUT_OF_STOCK`, `PRICE_CHANGED`, `LIMIT_REACHED`, `CONCURRENT_UPDATE`, `DUPLICATE` , `ORDER_STATE_CONFLICT` |
+| Business conflict, lost update | 409 | `OUT_OF_STOCK`, `PRICE_CHANGED`, `LIMIT_REACHED`, `CONCURRENT_UPDATE`, `ORDER_STATE_CONFLICT` |
+| A database constraint refused the change | 409 | `SKU_EXISTS` (a live product or price already has this SKU), `PROMOTION_OVERLAPS` (another promotion covers part of the period), `PROMOTION_PERIOD_INVALID` (ends before it starts), `DATA_CONFLICT` (a constraint with no specific code yet) |
 | `If-Match` no longer current | 412 | `STALE_EDIT` |
 | Upload too large | 413 | `PAYLOAD_TOO_LARGE` |
 | Valid request the rules refuse | 422 | `MINIMUM_ORDER`, `IDEMPOTENCY_KEY_REUSED`, `EMPTY_ORDER`, `UNKNOWN_PRODUCT` |

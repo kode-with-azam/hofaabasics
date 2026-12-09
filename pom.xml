@@ -31,6 +31,7 @@
     <module>services/payment-service</module>
     <module>services/shipping-service</module>
     <module>services/notification-service</module>
+    <module>tools/datagen</module>
   </modules>
 
   <!-- One version of each shared library for every service (Step 1.1); services add them without <version>. -->
@@ -66,6 +67,12 @@
         <artifactId>archunit-junit5</artifactId>
         <version>1.4.1</version>
         <scope>test</scope>
+      </dependency>
+      <!-- Pinned on purpose: a new Datafaker version can change what a seed produces -->
+      <dependency>
+        <groupId>net.datafaker</groupId>
+        <artifactId>datafaker</artifactId>
+        <version>2.7.0</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

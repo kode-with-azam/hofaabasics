@@ -1,10 +1,17 @@
 server.port: 8091
-spring.application.name: storefront-service
 spring:
+  application.name: storefront-service
   datasource:
     url: jdbc:postgresql://localhost:5432/storefront
     username: storefront_svc
-    password: ${STOREFRONT_DB_PASSWORD}               # from infra/local/.env (Step 0.6), never a literal
-  jpa.open-in-view: false
-  flyway.enabled: false               # Phase 2 turns it on with the first migration
-  mongodb.uri: mongodb://localhost:27017/catalog
+    password: ${STOREFRONT_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+      connection-timeout: 2000
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  mongodb.uri: mongodb://localhost:27017/catalog       # the catalog module (Step 2.4)
+  data.redis: { host: localhost, port: 6379, timeout: 500ms }   # carts and the cache (Phase 5)
+  threads.virtual.enabled: true
+hofaa.modules.schemas: [pricing, users]                # one Flyway run per module, not spring.flyway.schemas

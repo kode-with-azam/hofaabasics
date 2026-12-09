@@ -1,9 +1,17 @@
 server.port: 8094
-spring.application.name: inventory-service
 spring:
+  application.name: inventory-service
   datasource:
-    url: jdbc:postgresql://localhost:5432/inventory
-    username: inventory_svc
-    password: ${INVENTORY_DB_PASSWORD}               # from infra/local/.env (Step 0.6), never a literal
-  jpa.open-in-view: false
-  flyway.enabled: false               # Phase 2 turns it on with the first migration
+    url: jdbc:postgresql://localhost:5432/inventory  # its own database
+    username: inventory_svc                          # its own user
+    password: ${INVENTORY_DB_PASSWORD}               # from infra/local/.env, never a literal
+    hikari:
+      maximum-pool-size: 20
+      connection-timeout: 2000                       # fail fast: 2 s to get a connection
+  jpa:
+    open-in-view: false                              # never hold a DB connection while rendering the response
+    hibernate.ddl-auto: validate                     # Flyway creates tables; Hibernate only checks them
+    properties.hibernate.jdbc.batch_size: 50
+  flyway:
+    schemas: inventory                               # creates the schema; history lives in it
+  threads.virtual.enabled: true                      # Java 25 virtual threads for request handling

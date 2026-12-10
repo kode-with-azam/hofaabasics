@@ -15,3 +15,8 @@ spring:
   flyway:
     schemas: shipping                                  # creates the schema; history lives in it
   threads.virtual.enabled: true                      # Java 25 virtual threads for request handling
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/hofaabasics}

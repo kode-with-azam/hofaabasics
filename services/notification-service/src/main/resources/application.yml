@@ -1,5 +1,11 @@
 server.port: 8098
-spring.application.name: notification-service
-spring.mail:
-  host: localhost
-  port: 1025                          # Mailpit (Step 0.3)
+spring:
+  application.name: notification-service
+  mail:
+    host: localhost
+    port: 1025                          # Mailpit (Step 0.3)
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/hofaabasics}

@@ -18,4 +18,13 @@ spring:
   mongodb.uri: mongodb://localhost:27017/catalog       # the catalog module (Step 2.4)
   data.redis: { host: localhost, port: 6379, timeout: 500ms }   # carts and the cache (Phase 5)
   threads.virtual.enabled: true
-hofaa.modules.schemas: [pricing, users]                # one Flyway run per module, not spring.flyway.schemas
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/hofaabasics}
+hofaa:
+  modules:
+    schemas: [pricing, users]                # one Flyway run per module, not spring.flyway.schemas
+  security:
+    public-get-paths: ["/api/products/**", "/api/prices/**"]

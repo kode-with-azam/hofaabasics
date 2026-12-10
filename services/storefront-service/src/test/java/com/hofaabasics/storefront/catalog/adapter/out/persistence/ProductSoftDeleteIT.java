@@ -19,6 +19,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import com.hofaabasics.platform.error.ConstraintErrors;
+import com.hofaabasics.storefront.catalog.adapter.out.persistence.ProductDocument;
+import com.hofaabasics.storefront.catalog.adapter.out.persistence.ProductMongoRepository;
 
 @SpringBootTest(properties = "STOREFRONT_DB_PASSWORD=not-used-in-tests")
 @Testcontainers

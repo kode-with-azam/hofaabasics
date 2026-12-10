@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.hofaabasics.storefront.catalog.ProductQueries;
+import com.hofaabasics.storefront.catalog.adapter.out.persistence.ProductDocument;
+import com.hofaabasics.storefront.catalog.adapter.out.persistence.ProductMongoRepository;
 import com.hofaabasics.storefront.catalog.domain.Product;
 import com.hofaabasics.storefront.catalog.domain.port.ProductCatalog;
 import java.util.Map;

@@ -16,6 +16,10 @@ class PlaceOrderServiceTest {
     private final OrderRepository repo = new OrderRepository() {
         public void save(Order o) { saved.put(o.id(), o); }
         public Optional<Order> findById(OrderId id) { return Optional.ofNullable(saved.get(id)); }
+        @Override
+        public OrderSummaryPage findByCustomer(CustomerId customer, String cursor, int size) {
+            return new OrderSummaryPage(List.of(), null);   // placing an order never lists orders; an empty page is enough
+        }
     };
     private final PriceLookup prices = skus -> Map.of("LAP-001", Money.ofCents(129_900));
     private final PlaceOrderService service = new PlaceOrderService(repo, prices, published::add);

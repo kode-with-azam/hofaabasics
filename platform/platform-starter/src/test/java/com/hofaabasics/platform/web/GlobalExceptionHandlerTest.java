@@ -9,11 +9,15 @@ import com.hofaabasics.platform.error.ErrorKind;
 
 import java.util.List;
 import java.util.Map;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+
 import org.slf4j.MDC;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.HttpHeaders;
 
 class GlobalExceptionHandlerTest {
    
@@ -27,10 +31,16 @@ class GlobalExceptionHandlerTest {
         }
     }
 
+    static class PricingDown extends DomainException {   // what an adapter throws when its dependency is down
+        PricingDown() {
+            super("DEPENDENCY_UNAVAILABLE", ErrorKind.UNAVAILABLE, "Prices are not available right now", Map.of());
+        }
+    }
+
     @AfterEach void clearMdc() { MDC.clear(); }
 
     @Test void aDomainExceptionUsesItsKindCodeAndDetails() {
-        ProblemDetail pd = handler.domain(new OutOfStock("LAP-001", 2));
+        ProblemDetail pd = handler.domain(new OutOfStock("LAP-001", 2)).getBody();
         assertThat(pd.getStatus()).isEqualTo(409);
         assertThat(pd.getProperties()).containsEntry("code", "OUT_OF_STOCK").containsEntry("sku", "LAP-001");
         assertThat(pd.getDetail()).isEqualTo("Only 2 left for LAP-001");
@@ -86,4 +96,16 @@ class GlobalExceptionHandlerTest {
         assertThat(handler.integrity(e).getProperties()).containsEntry("code", "DATA_CONFLICT");
     }
     
+    @Test
+    void anUnavailableDependencyTellsTheClientWhenToRetry() {
+        var response = handler.domain(new PricingDown());
+        assertThat(response.getStatusCode().value()).isEqualTo(503);
+        assertThat(response.getHeaders().getFirst(HttpHeaders.RETRY_AFTER)).isEqualTo("5");
+        assertThat(response.getBody().getProperties()).containsEntry("code", "DEPENDENCY_UNAVAILABLE");
+    }
+
+    @Test
+    void otherDomainErrorsHaveNoRetryAfter() {
+        assertThat(handler.domain(new OutOfStock("LAP-001", 2)).getHeaders().containsHeader(HttpHeaders.RETRY_AFTER)).isFalse();
+    }
 }

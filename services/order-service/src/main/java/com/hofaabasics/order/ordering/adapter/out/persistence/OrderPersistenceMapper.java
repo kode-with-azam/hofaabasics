@@ -38,4 +38,9 @@ class OrderPersistenceMapper {
                 .toList();
         return Order.restore(new OrderId(e.getId()), new CustomerId(e.getCustomerId()), lines, e.getStatus(), e.getCancelReason());
     }
+
+    /** For lists: reads only the order row, never the lines (no N+1 queries). */
+    OrderSummary toSummary(OrderEntity e) {
+        return new OrderSummary(new OrderId(e.getId()), e.getStatus(), Money.ofCents(e.getTotalCents()), e.getCreatedAt());
+    }
 }

@@ -36,15 +36,23 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private final ConstraintErrors constraintErrors;
+    private static final String RETRY_AFTER_SECONDS = "5";
 
     public GlobalExceptionHandler(ConstraintErrors constraintErrors) {
         this.constraintErrors = constraintErrors;
     }
 
     @ExceptionHandler(DomainException.class)
-    ProblemDetail domain(DomainException e) {
-        log.info("{}: {}", e.code(), e.getMessage());
-        return problem(statusOf(e.kind()), e.code(), e.getMessage(), e.details());
+    ResponseEntity<ProblemDetail> domain(DomainException e) {
+        HttpStatus status = statusOf(e.kind());
+        var response = ResponseEntity.status(status);
+        if (e.kind() == ErrorKind.UNAVAILABLE) {                         // a dependency is down: tell the client when to retry
+            log.warn("{}: {}", e.code(), e.getMessage());
+            response.header(HttpHeaders.RETRY_AFTER, RETRY_AFTER_SECONDS);
+        } else {
+            log.info("{}: {}", e.code(), e.getMessage());               // the client's problem: INFO, no stack trace
+        }
+        return response.body(problem(status, e.code(), e.getMessage(), e.details()));
     }
 
     @ExceptionHandler(InvalidCursor.class)
@@ -77,8 +85,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ResourceAccessException.class)             // a downstream call failed; Phase 7 adds circuit breaker and bulkhead
     ResponseEntity<ProblemDetail> unavailable(ResourceAccessException e) {
         log.warn("dependency unavailable: {}", e.getMessage());
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).header(HttpHeaders.RETRY_AFTER, "5")
-                .body(problem(HttpStatus.SERVICE_UNAVAILABLE, "DEPENDENCY_UNAVAILABLE", "Please try again in a moment", Map.of()));
+        
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).header(HttpHeaders.RETRY_AFTER, RETRY_AFTER_SECONDS)
+            .body(problem(HttpStatus.SERVICE_UNAVAILABLE, "DEPENDENCY_UNAVAILABLE", "Please try again in a moment", Map.of()));
     }
 
     @ExceptionHandler(Exception.class)                           // the catch-all: never leak details

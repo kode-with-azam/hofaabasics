@@ -11,6 +11,7 @@ import com.hofaabasics.order.ordering.domain.port.out.OrderRepository;
 import com.hofaabasics.order.ordering.domain.port.out.PriceLookup;
 import com.hofaabasics.order.ordering.domain.UnknownProduct;
 import com.hofaabasics.platform.money.Money;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 
@@ -26,6 +27,7 @@ public class PlaceOrderService implements PlaceOrderUseCase {
     }
 
     @Override
+    @Transactional          // saving the order and recording its event succeed or fail together (the outbox in Phase 6 relies on this)
     public OrderId place(PlaceOrderCommand command) {
         Map<String, Money> current = prices.currentPrices(command.quantitiesBySku().keySet());
         List<OrderLine> lines = command.quantitiesBySku().entrySet().stream()

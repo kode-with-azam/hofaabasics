@@ -1,0 +1,31 @@
+server.port: 8081
+
+spring:
+  application.name: gateway
+  security.oauth2.resourceserver.jwt.issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/hofaabasics}
+  cloud.gateway.server.webflux:            # Gateway 5 on Boot 4 (the old name was spring.cloud.gateway)
+    httpclient: { connect-timeout: 1000, response-timeout: 5s }
+    routes:                                # first match wins: specific routes before general ones
+      - id: storefront
+        uri: ${STOREFRONT_SERVICE_URL:http://localhost:8091}
+        predicates: [ "Path=/api/products/**,/api/prices/**,/api/cart/**,/api/users/**,/api/me/**,/api/admin/products/**,/api/admin/search/**,/api/admin/prices/**,/api/admin/promotions/**" ]
+      - id: inventory
+        uri: ${INVENTORY_SERVICE_URL:http://localhost:8094}
+        predicates: [ "Path=/api/admin/stock/**,/api/admin/inventory/**" ]
+      - id: order-events                   # SSE stream (Step 11.7): long-lived, so no 5 s timeout
+        uri: ${ORDER_SERVICE_URL:http://localhost:8080}
+        predicates: [ "Path=/api/orders/*/events", "Method=GET" ]
+        metadata: { response-timeout: 3600000 }
+      - id: orders
+        uri: ${ORDER_SERVICE_URL:http://localhost:8080}
+        predicates: [ "Path=/api/orders/**,/api/flash-sale/**,/api/checkout-requests/**,/api/admin/orders/**,/api/admin/projections/**,/api/admin/fulfilments/**,/api/support/**,/api/admin/support/**" ]
+      - id: payments
+        uri: ${PAYMENT_SERVICE_URL:http://localhost:8082}
+        predicates: [ "Path=/api/payments/**,/api/webhooks/payments/**" ]
+      - id: shipping
+        uri: ${SHIPPING_SERVICE_URL:http://localhost:8097}
+        predicates: [ "Path=/api/shipping/**,/api/admin/shipping/**,/api/webhooks/delivery/**" ]
+      - id: notifications
+        uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8098}
+        predicates: [ "Path=/api/notifications/**" ]
+      # insights, tenant and analytics routes are added in the phases that create those services

@@ -20,6 +20,7 @@
     <java.version>25</java.version>
     <mapstruct.version>1.6.3</mapstruct.version>
     <spring-boot.version>4.2.0</spring-boot.version>   <!-- the same as the parent's version at the top -->
+    <spring-cloud.version>2026.0.0</spring-cloud.version>
   </properties>
 
   <modules>
@@ -31,6 +32,7 @@
     <module>services/payment-service</module>
     <module>services/shipping-service</module>
     <module>services/notification-service</module>
+    <module>services/gateway</module>
     <module>tools/datagen</module>
   </modules>
 
@@ -78,6 +80,13 @@
         <groupId>com.google.crypto.tink</groupId>
         <artifactId>tink</artifactId>
         <version>1.24.0</version>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-dependencies</artifactId>
+        <version>${spring-cloud.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
       </dependency>
     </dependencies>
   </dependencyManagement>

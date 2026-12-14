@@ -74,6 +74,11 @@
         <artifactId>datafaker</artifactId>
         <version>2.7.0</version>
       </dependency>
+      <dependency>
+        <groupId>com.google.crypto.tink</groupId>
+        <artifactId>tink</artifactId>
+        <version>1.24.0</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
     <!-- Every module gets these (Step 1.6) -->

@@ -19,5 +19,18 @@
       <!-- the root pom manages it as test scope; here the rules are main code, so compile scope -->
       <scope>compile</scope>
     </dependency>
+    <dependency>
+        <groupId>org.springframework</groupId>
+        <artifactId>spring-beans</artifactId>    <!-- YamlPropertiesFactoryBean: YAML flattened to Spring's dotted keys -->
+    </dependency>
+    <dependency>
+        <groupId>org.yaml</groupId>
+        <artifactId>snakeyaml</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-test</artifactId>
+        <scope>test</scope>                       <!-- for the helper's own unit test -->
+    </dependency>
   </dependencies>
 </project>

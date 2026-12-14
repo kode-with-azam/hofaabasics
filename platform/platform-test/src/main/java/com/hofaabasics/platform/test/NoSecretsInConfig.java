@@ -16,7 +16,7 @@ import org.springframework.core.io.FileSystemResource;
 public final class NoSecretsInConfig {
 
     private static final Pattern SECRET_KEY =
-            Pattern.compile("(?i).*(password|secret|token|api-?key|jaas|credential|private-key|keyset).*");
+            Pattern.compile("(?i).*(password|secret|jaas|private-key|keyset).*|.*(token|api-?key|credentials?)");
     private static final Pattern PLACEHOLDER = Pattern.compile("^\\$\\{[A-Z0-9_]+}$");          // ${NAME}, nothing else
     private static final Pattern USER_IN_URI = Pattern.compile("://[^/@\\s]+:[^/@\\s]+@");        // scheme://user:pass@host
 

@@ -2,9 +2,20 @@ server.port: 8081
 
 spring:
   application.name: gateway
-  security.oauth2.resourceserver.jwt.issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/hofaabasics}
+  security.oauth2:
+    resourceserver.jwt.issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/hofaabasics}
+    data.redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   cloud.gateway.server.webflux:            # Gateway 5 on Boot 4 (the old name was spring.cloud.gateway)
     httpclient: { connect-timeout: 1000, response-timeout: 5s }
+    default-filters:                       # applied to every route
+      - name: RequestRateLimiter
+        args:
+          redis-rate-limiter.replenishRate: 20      # tokens added per second
+          redis-rate-limiter.burstCapacity: 40      # bucket size: the biggest burst allowed
+          redis-rate-limiter.requestedTokens: 1     # tokens one request costs
+          key-resolver: "#{@userOrIpKeyResolver}"   # the bean from RateLimitKeys
     routes:                                # first match wins: specific routes before general ones
       - id: storefront
         uri: ${STOREFRONT_SERVICE_URL:http://localhost:8091}

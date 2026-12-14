@@ -13,7 +13,9 @@ sequenceDiagram
   U->>A: Click Log in
   A->>A: Create code_verifier and code_challenge (PKCE)
   A->>K: Redirect to the login page with code_challenge
-  U->>K: Username and password
+  U->>K: Username and password, typed on Keycloak's page (the app never sees them)
+  Note over U,K: HTTPS encrypts the whole request, password included
+  K->>K: Check against the stored salted hash (Argon2 or PBKDF2)
   K-->>A: Redirect back with an authorization code
   A->>K: POST token endpoint with code and code_verifier
   K-->>A: Access token (5 min) and refresh token

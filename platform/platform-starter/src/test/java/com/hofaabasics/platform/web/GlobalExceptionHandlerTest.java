@@ -6,17 +6,17 @@ import com.hofaabasics.platform.aop.FeatureNotInPlan;
 import com.hofaabasics.platform.error.ConstraintErrors;
 import com.hofaabasics.platform.error.DomainException;
 import com.hofaabasics.platform.error.ErrorKind;
-
 import java.util.List;
 import java.util.Map;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-
 import org.slf4j.MDC;
-
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.context.request.ServletWebRequest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 
 class GlobalExceptionHandlerTest {
@@ -107,5 +107,24 @@ class GlobalExceptionHandlerTest {
     @Test
     void otherDomainErrorsHaveNoRetryAfter() {
         assertThat(handler.domain(new OutOfStock("LAP-001", 2)).getHeaders().containsHeader(HttpHeaders.RETRY_AFTER)).isFalse();
+    }
+
+    @Test
+    void springsBuiltInErrorsGetOurCodeAndCorrelationId() throws Exception {
+        MDC.put("correlationId", "test-corr-1");
+        try {
+            // Goes through Spring's real path, where the body starts out null (a 405 takes the same path as a 404)
+            ResponseEntity<Object> response = handler.handleException(
+                    new HttpRequestMethodNotSupportedException("DELETE"),
+                    new ServletWebRequest(new MockHttpServletRequest()));
+
+            assertThat(response.getStatusCode().value()).isEqualTo(405);
+            var pd = (ProblemDetail) response.getBody();
+            assertThat(pd.getProperties())
+                    .containsEntry("code", "METHOD_NOT_ALLOWED")
+                    .containsEntry("correlationId", "test-corr-1");
+        } finally {
+            MDC.remove("correlationId");
+        }
     }
 }

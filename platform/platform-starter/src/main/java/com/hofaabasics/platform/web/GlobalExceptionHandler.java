@@ -101,12 +101,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
                                                              HttpStatusCode status, WebRequest request) {
-        if (body instanceof ProblemDetail pd) {
+        // Spring passes body == null here and builds the ProblemDetail inside super, so decorate what super returns
+        ResponseEntity<Object> response = super.handleExceptionInternal(ex, body, headers, status, request);
+        if (response != null && response.getBody() instanceof ProblemDetail pd) {
             pd.setProperty("code", codeFor(status));
             addCorrelationId(pd);
         }
         log.info("{} {}", status.value(), ex.getClass().getSimpleName());   // the class only: messages can echo user input
-        return super.handleExceptionInternal(ex, body, headers, status, request);
+        return response;
     }
 
     /** A @Valid request body failed: 400 VALIDATION_FAILED with every field error at once. */

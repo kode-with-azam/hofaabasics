@@ -5,6 +5,10 @@ terraform {
       source  = "Mongey/kafka"
       version = "~> 0.8"       # pin to the newest 0.x listed on registry.terraform.io
     }
+    keycloak = {
+      source  = "keycloak/keycloak"
+      version = "~> 5.0"
+    }
   }
 }
 

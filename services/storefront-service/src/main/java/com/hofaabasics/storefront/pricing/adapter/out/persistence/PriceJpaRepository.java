@@ -1,6 +1,7 @@
 package com.hofaabasics.storefront.pricing.adapter.out.persistence;
 
 import java.util.List;
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.Modifying;
@@ -29,4 +30,6 @@ interface PriceJpaRepository extends Repository<PriceEntity, UUID> {
     @Query(value = "UPDATE pricing.price SET deleted_at = NULL WHERE id = :id AND tenant_id = :tenant AND deleted_at IS NOT NULL",
            nativeQuery = true)
     int unhide(@Param("id") UUID id, @Param("tenant") String tenant);
+
+    List<PriceEntity> findBySkuIn(Collection<String> skus);   // live rows, current tenant
 }

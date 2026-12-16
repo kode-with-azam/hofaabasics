@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import java.time.Instant;
+import java.util.Set;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +21,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import com.hofaabasics.platform.error.ConstraintErrors;
+import com.hofaabasics.platform.money.Money;
 
 @SpringBootTest(properties = "STOREFRONT_DB_PASSWORD=not-used-in-tests")
 @Testcontainers
@@ -38,7 +41,9 @@ class PromotionIT {
     @Autowired PromotionJpaRepository promotions;
     @Autowired JdbcTemplate jdbc;
     @Autowired ConstraintErrors constraintErrors;   // import com.hofaabasics.platform.error.ConstraintErrors
-
+    @Autowired JpaPriceBook book;
+    @Autowired PriceJpaRepository prices;
+    
     @BeforeEach
     void clean() { jdbc.update("DELETE FROM pricing.promotion"); }
 
@@ -107,5 +112,18 @@ class PromotionIT {
         var error = catchThrowable(() -> promotions.save(PromotionEntity.plan("SKU-1", 1299, JAN_1, JAN_15)));
 
         assertThat(constraintErrors.codeFor(error)).isEqualTo("PROMOTION_OVERLAPS");
+    }
+
+    @Test
+    void anActivePromotionBeatsTheListPrice() {
+        var now = Instant.now();
+        prices.save(PriceEntity.create("PROMO-001", 10000));
+        prices.save(PriceEntity.create("PROMO-002", 20000));
+        promotions.save(PromotionEntity.plan("PROMO-001", 7500, now.minusSeconds(60), now.plusSeconds(3600)));
+
+        var current = book.currentPrices(Set.of("PROMO-001", "PROMO-002"), now);
+
+        assertThat(current).containsEntry("PROMO-001", Money.ofCents(7500))     // promotion
+                           .containsEntry("PROMO-002", Money.ofCents(20000));   // list price
     }
 }

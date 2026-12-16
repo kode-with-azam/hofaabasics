@@ -10,6 +10,7 @@ import com.hofaabasics.storefront.catalog.domain.ProductNotFound;
 import com.hofaabasics.storefront.catalog.domain.port.ProductCatalog;
 import com.hofaabasics.storefront.catalog.domain.port.in.GetProduct;
 import com.hofaabasics.storefront.catalog.domain.port.in.UpdateProduct;
+import com.hofaabasics.storefront.TestcontainersConfiguration;
 import java.util.Map;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
@@ -17,25 +18,24 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Import;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.utility.DockerImageName;
 
 @SpringBootTest
 @DirtiesContext                                   // the last test stops Redis: never reuse this context
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-// + the class annotations and container fields from ProductSoftDeleteIT (Mongo, Postgres)
+@Import(TestcontainersConfiguration.class)
 class CatalogCacheIT {
 
-    @Container @ServiceConnection(name = "redis")
-    static GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:8")).withExposedPorts(6379);
+    @Autowired @Qualifier("redisContainer")       // the Redis bean from TestcontainersConfiguration
+    GenericContainer<?> redis;
 
     @Autowired GetProduct getProduct;
     @Autowired UpdateProduct updateProduct;
-    @MockitoSpyBean ProductCatalog catalog;       // the real Mongo adapter, wrapped so calls can be counted
+    @MockitoSpyBean ProductCatalog catalog;      // the real Mongo adapter, wrapped so calls can be counted
 
     private void save(String sku, String name, boolean active) {
         updateProduct.update(new UpdateProduct.Command(sku, name, "laptops", "Test product", Map.of(), active));

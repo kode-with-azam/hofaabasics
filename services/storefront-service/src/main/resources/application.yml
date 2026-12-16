@@ -24,6 +24,10 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/hofaabasics}
+  data:
+    redis:
+      connect-timeout: 500ms     # give up connecting quickly when Redis is down
+      timeout: 500ms             # and give up on each command; then the error handler falls back to MongoDB    
 hofaa:
   modules:
     schemas: [pricing, users]                # one Flyway run per module, not spring.flyway.schemas

@@ -1,4 +1,5 @@
 server.port: 8097
+logging.pattern.level: "%5p [%X{correlationId:-}]"
 spring:
   application.name: shipping-service
   datasource:

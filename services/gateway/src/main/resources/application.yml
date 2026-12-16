@@ -1,5 +1,5 @@
 server.port: 8081
-
+logging.pattern.level: "%5p [%X{correlationId:-}]"
 spring:
   application.name: gateway
   security.oauth2:

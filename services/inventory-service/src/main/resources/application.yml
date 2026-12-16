@@ -1,4 +1,5 @@
 server.port: 8094
+logging.pattern.level: "%5p [%X{correlationId:-}]"
 spring:
   application.name: inventory-service
   datasource:

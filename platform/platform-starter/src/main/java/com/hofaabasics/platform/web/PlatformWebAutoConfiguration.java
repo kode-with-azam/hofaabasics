@@ -23,4 +23,9 @@ public class PlatformWebAutoConfiguration {
     ConstraintErrors constraintErrors(ObjectProvider<ConstraintCodes> codes) {
         return new ConstraintErrors(codes.orderedStream().toList());
     }
+
+    @Bean
+    CorrelationIdFilter correlationIdFilter() {
+        return new CorrelationIdFilter();      // Spring Boot registers any Filter bean; getOrder() puts it first
+    }
 }

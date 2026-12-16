@@ -1,4 +1,5 @@
 server.port: 8080
+logging.pattern.level: "%5p [%X{correlationId:-}]"
 spring:
   application.name: order-service
   datasource:

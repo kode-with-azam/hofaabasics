@@ -60,4 +60,10 @@ services:
     image: axllent/mailpit
     ports: ["8025:8025", "1025:1025"]
 
+  envoy:                                      # the edge: everything from the browser enters here (Step 4.4)
+    image: envoyproxy/envoy:v1.40-latest
+    volumes: ["./envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro"]
+    ports: ["80:8080", "127.0.0.1:9901:9901"]  # 80 = the site; 9901 = Envoy's admin page, reachable from this machine only
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
 volumes: { pg-data: {}, mongo-data: {} }

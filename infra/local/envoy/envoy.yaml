@@ -1,0 +1,68 @@
+admin:
+  address: { socket_address: { address: 0.0.0.0, port_value: 9901 } }
+
+overload_manager:                       # cap open connections for the whole proxy (Step 14.9)
+  resource_monitors:
+    - name: envoy.resource_monitors.global_downstream_max_connections
+      typed_config:
+        "@type": type.googleapis.com/envoy.extensions.resource_monitors.downstream_connections.v3.DownstreamConnectionsConfig
+        max_active_downstream_connections: 20000
+
+static_resources:
+  listeners:
+    - name: edge
+      address: { socket_address: { address: 0.0.0.0, port_value: 8080 } }
+      per_connection_buffer_limit_bytes: 32768
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: edge
+                use_remote_address: true         # Envoy adds the address it actually saw to X-Forwarded-For
+                xff_num_trusted_hops: 0          # and trusts nothing the client wrote there
+                generate_request_id: true        # x-request-id when the client sent none
+                max_request_headers_kb: 32       # bigger headers get 431
+                request_headers_timeout: 5s      # the whole header must arrive within 5 s (slow clients)
+                stream_idle_timeout: 15s
+                common_http_protocol_options: { idle_timeout: 15s, headers_with_underscores_action: REJECT_REQUEST }
+                access_log:
+                  - name: envoy.access_loggers.stdout
+                    typed_config: { "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog }
+                route_config:
+                  virtual_hosts:
+                    - name: hofaa
+                      domains: ["*"]
+                      request_headers_to_add:
+                        - header: { key: x-real-ip, value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%" }
+                          append_action: OVERWRITE_IF_EXISTS_OR_ADD        # replace whatever the client sent
+                        - header: { key: x-correlation-id, value: "%REQ(x-request-id)%" }
+                          append_action: ADD_IF_ABSENT                     # the gateway validates the format
+                      routes:
+                        - match: { safe_regex: { regex: "^/api/orders/[^/]+/events$" } }
+                          route: { cluster: gateway, timeout: 0s, idle_timeout: 3600s }   # SSE stream (Step 11.7)
+                        - match: { prefix: "/api/" }
+                          route: { cluster: gateway, timeout: 10s }
+                        - match: { prefix: "/" }                           # the Angular app replaces this later (Caddy)
+                          direct_response:
+                            status: 404
+                            body: { inline_string: "The web app is not built yet. The API is under /api/.\n" }
+                http_filters:
+                  - name: envoy.filters.http.local_ratelimit       # flood cap for the whole edge
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+                      stat_prefix: edge_flood
+                      token_bucket: { max_tokens: 2000, tokens_per_fill: 1000, fill_interval: 1s }
+                      filter_enabled:  { default_value: { numerator: 100, denominator: HUNDRED } }
+                      filter_enforced: { default_value: { numerator: 100, denominator: HUNDRED } }
+                      local_rate_limit_per_downstream_connection: false
+                  - name: envoy.filters.http.router
+                    typed_config: { "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router }
+  clusters:
+    - name: gateway                                    # Spring Cloud Gateway, running in WSL on 8081
+      type: STRICT_DNS
+      connect_timeout: 2s
+      dns_lookup_family: V4_ONLY
+      load_assignment:
+        cluster_name: gateway
+        endpoints: [ { lb_endpoints: [ { endpoint: { address: { socket_address: { address: host.docker.internal, port_value: 8081 } } } } ] } ]

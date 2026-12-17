@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:                       # a newer push to the same branch cancels the older, still-running build
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read                   # this workflow only reads the code
+
+jobs:
+  build:
+    runs-on: ubuntu-latest         # GitHub's Linux runner; Docker is installed, so Testcontainers works
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven             # reuses downloaded dependencies between runs
+
+      - name: Build and test every module (unit + integration tests)
+        run: ./mvnw -B -ntp verify
+
+      - name: Keep the test reports when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: '**/target/*-reports/'
+          retention-days: 7

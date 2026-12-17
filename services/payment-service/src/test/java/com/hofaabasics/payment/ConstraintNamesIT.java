@@ -2,6 +2,7 @@ package com.hofaabasics.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Duration;
 import java.util.Set;
 
 import com.hofaabasics.platform.test.ConstraintNames;
@@ -23,7 +24,8 @@ class ConstraintNamesIT {
 
     @Container @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer(
-            DockerImageName.parse("pgvector/pgvector:pg18").asCompatibleSubstituteFor("postgres"));
+            DockerImageName.parse("pgvector/pgvector:pg18").asCompatibleSubstituteFor("postgres"))
+            .withStartupTimeout(Duration.ofMinutes(3));
 
     @Autowired DataSource dataSource;
 

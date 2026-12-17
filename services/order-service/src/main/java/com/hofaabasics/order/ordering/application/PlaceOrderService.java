@@ -39,7 +39,7 @@ public class PlaceOrderService implements PlaceOrderUseCase {
                 .toList();
         Order order = Order.place(command.customerId(), lines);
         orders.save(order);
-        events.publish(new OrderPlaced(order.id(), order.customerId(), order.total()));
+        events.publish(new OrderPlaced(order.id(), order.customerId(), order.total(), order.lines()));
         return order.id();
     }
 }

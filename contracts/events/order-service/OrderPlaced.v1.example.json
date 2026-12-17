@@ -1,0 +1,17 @@
+{
+    "eventId": "8b8f1c0e-0000-4000-8000-000000000001",
+    "eventType": "OrderPlaced",
+    "version": 1,
+    "occurredAt": "2026-12-16T22:36:39Z",
+    "aggregateId": "015092eb-e7bc-4ca5-b24e-be026e551e81",
+    "payload": {
+      "orderId": "015092eb-e7bc-4ca5-b24e-be026e551e81",
+      "customerId": "alice-sub",
+      "currency": "CAD",
+      "totalCents": 139898,
+      "lines": [
+        { "sku": "LAP-001", "quantity": 1, "unitPriceCents": 129900 },
+        { "sku": "MOU-001", "quantity": 2, "unitPriceCents": 4999 }
+      ]
+    }
+  }

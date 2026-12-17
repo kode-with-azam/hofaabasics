@@ -1,10 +1,7 @@
 package com.hofaabasics.order.ordering.adapter.out.events;
 
 import com.hofaabasics.order.ordering.domain.DomainEvent;
-import com.hofaabasics.order.ordering.domain.OrderPlaced;
 import com.hofaabasics.order.ordering.domain.port.out.EventPublisher;
-import java.time.Instant;
-import java.util.UUID;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
@@ -19,27 +16,21 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 class DirectKafkaEventPublisher implements EventPublisher {
 
-    static final String TOPIC = "orders.events";
-
     private final KafkaTemplate<String, String> kafka;
     private final JsonMapper json;
+    private final OrderEvents events;
 
-    DirectKafkaEventPublisher(KafkaTemplate<String, String> kafka, JsonMapper json) {
+
+    DirectKafkaEventPublisher(KafkaTemplate<String, String> kafka, JsonMapper json, OrderEvents events) {
         this.kafka = kafka;
         this.json = json;
+        this.events = events;
     }
 
     @Override
     public void publish(DomainEvent event) {
-        if (!(event instanceof OrderPlaced placed)) {
-            throw new IllegalArgumentException("No Kafka mapping for " + event.getClass().getSimpleName());
-        }
-        var message = new OrderPlacedMessage(UUID.randomUUID().toString(), "OrderPlaced", Instant.now(),
-                placed.orderId().value().toString(), placed.customerId().value(), placed.total().cents());
-        String key = message.orderId();                 // key = order ID: one order's events stay in order (Step 6.2)
-        kafka.send(TOPIC, key, json.writeValueAsString(message));   // fire and forget: the classic mistake
+        var envelope = events.toEnvelope(event);
+        kafka.send(OrderEvents.TOPIC, envelope.aggregateId(), json.writeValueAsString(envelope));   // still the naive dual write
     }
-
-    record OrderPlacedMessage(String eventId, String type, Instant occurredAt,
-                              String orderId, String customerId, long totalCents) {}
+    
 }

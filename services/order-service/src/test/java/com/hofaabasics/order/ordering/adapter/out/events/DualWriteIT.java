@@ -25,6 +25,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.kafka.KafkaContainer;
@@ -45,19 +46,7 @@ class DualWriteIT {
     @Autowired OrderRepository orders;
     @Autowired PlatformTransactionManager transactions;
     @Autowired KafkaContainer kafka;
-
-    @Test
-    void aRolledBackOrderStillPublishesItsEvent() {
-        OrderId id = new TransactionTemplate(transactions).execute(status -> {
-            OrderId placed = placeOrder.place(new PlaceOrderCommand(
-                    new CustomerId("alice-" + UUID.randomUUID()), Map.of("LAP-001", 1)));
-            status.setRollbackOnly();             // the commit fails AFTER the send: a constraint, a lost connection, a crash
-            return placed;
-        });
-
-        assertThat(orders.findById(id)).isEmpty();                                    // the order never existed...
-        assertThat(eventArrives("orders.events", id.value().toString())).isTrue();   // ...but the world was told it did
-    }
+    @Autowired JdbcClient jdbc;
 
     /** Reads the topic from the beginning for up to 10 s, looking for a record with this key. */
     private boolean eventArrives(String topic, String key) {
@@ -77,5 +66,40 @@ class DualWriteIT {
             }
             return false;
         }
+    }
+
+    @Test
+    void aRolledBackOrderLeavesNoTrace() {
+        OrderId id = new TransactionTemplate(transactions).execute(status -> {
+            OrderId placed = placeOrder.place(new PlaceOrderCommand(
+                    new CustomerId("alice-" + UUID.randomUUID()), Map.of("LAP-001", 1)));
+            status.setRollbackOnly();             // the commit fails: a constraint, a lost connection, a crash
+            return placed;
+        });
+
+        assertThat(orders.findById(id)).isEmpty();                                     // no order...
+        assertThat(outboxRowsFor(id)).isZero();                                        // ...no event row...
+        assertThat(eventArrives("orders.events", id.value().toString())).isFalse();   // ...and nothing on Kafka
+    }
+
+    @Test
+    void aCommittedOrderLeavesExactlyOneUnpublishedEvent() {
+        OrderId id = placeOrder.place(new PlaceOrderCommand(
+                new CustomerId("alice-" + UUID.randomUUID()), Map.of("LAP-001", 2)));
+
+        assertThat(orders.findById(id)).isPresent();
+        Map<String, Object> row = jdbc.sql("""
+                SELECT event_type, topic, published_at, payload->'payload'->>'totalCents' AS total
+                FROM orders.outbox WHERE aggregate_id = :id
+                """).param("id", id.value().toString()).query().singleRow();
+        assertThat(row.get("event_type")).isEqualTo("OrderPlaced");
+        assertThat(row.get("topic")).isEqualTo("orders.events");
+        assertThat(row.get("published_at")).isNull();                                 // waiting for the relay (Step 6.5)
+        assertThat(row.get("total")).isEqualTo("2000");                               // 2 x $10.00 from FixedPrices
+    }
+
+    private long outboxRowsFor(OrderId id) {
+        return jdbc.sql("SELECT count(*) FROM orders.outbox WHERE aggregate_id = :id")
+                .param("id", id.value().toString()).query(Long.class).single();
     }
 }

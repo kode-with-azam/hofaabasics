@@ -16,7 +16,7 @@ public class TestcontainersConfiguration {
 	@ServiceConnection
 	@SuppressWarnings("resource")   // Spring closes the bean when the test context shuts down
 	KafkaContainer kafkaContainer() {
-		return new KafkaContainer(DockerImageName.parse("apache/kafka-native:4.1.0"))
+		return new KafkaContainer(DockerImageName.parse("apache/kafka:4.1.0"))
 				.withStartupTimeout(Duration.ofMinutes(3));
 	}
 

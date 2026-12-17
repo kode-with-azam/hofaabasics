@@ -1,5 +1,7 @@
 package com.hofaabasics.shipping;
 
+import java.time.Duration;
+
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
@@ -12,8 +14,10 @@ class TestcontainersConfiguration {
 
 	@Bean
 	@ServiceConnection
+	@SuppressWarnings("resource")   // Spring closes the bean when the test context shuts down
 	KafkaContainer kafkaContainer() {
-		return new KafkaContainer(DockerImageName.parse("apache/kafka-native:4.1.0"));
+		return new KafkaContainer(DockerImageName.parse("apache/kafka:4.1.0"))
+				.withStartupTimeout(Duration.ofMinutes(3));
 	}
 
 	@Bean

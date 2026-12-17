@@ -15,6 +15,8 @@ spring:
     properties.hibernate.jdbc.batch_size: 50
   flyway:
     schemas: orders                                  # creates the schema; history lives in it
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
   threads.virtual.enabled: true                      # Java 25 virtual threads for request handling
   security:
     oauth2:

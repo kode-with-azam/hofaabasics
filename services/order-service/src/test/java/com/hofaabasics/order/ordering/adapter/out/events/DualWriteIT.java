@@ -35,7 +35,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.kafka.KafkaContainer;
 
-@SpringBootTest(properties = "ORDERS_DB_PASSWORD=not-used-in-tests")
+@SpringBootTest(properties = {"ORDERS_DB_PASSWORD=not-used-in-tests", "hofaa.outbox.relay.enabled=true"})
 @Import({TestcontainersConfiguration.class, DualWriteIT.FixedPrices.class})
 class DualWriteIT {
 

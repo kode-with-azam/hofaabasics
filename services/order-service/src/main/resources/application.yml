@@ -35,4 +35,7 @@ hofaa:
     read-timeout: 2s  
   outbox.relay:
     interval: 500ms
-    batch-size: 100  
+    batch-size: 100 
+    # Test-only overrides. Spring Boot reads classpath:config/application.yml ON TOP of classpath:application.yml,
+    # so the main file still applies; only what is listed here changes.
+    enabled: false  # tests that need the relay switch it on (DualWriteIT)

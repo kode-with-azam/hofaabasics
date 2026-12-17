@@ -40,7 +40,8 @@ class ConstraintNamesIT {
     void everyBusinessTableHasTheStandardColumns() throws Exception {
         var exempt = Set.of(
             "orders.sales_tax_rate",      // reference data: the same for every shop, changed only by migrations
-            "orders.order_lines");        // written only with its order, never alone; the order row records who and when
+            "orders.order_lines",         // written only with its order, never alone; the order row records who and when
+            "orders.outbox");             // plumbing: event rows written with the change they describe, deleted after a few days (Step 6.13); tenant travels as a Kafka header from Phase S1
         assertThat(StandardColumns.violations(dataSource, exempt, "orders"))
                 .as("add the standard columns, or exempt the table here with a reason")
                 .isEmpty();

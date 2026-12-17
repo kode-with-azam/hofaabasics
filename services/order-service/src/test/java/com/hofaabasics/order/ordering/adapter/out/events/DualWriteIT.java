@@ -1,6 +1,7 @@
 package com.hofaabasics.order.ordering.adapter.out.events;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.hofaabasics.order.TestcontainersConfiguration;
 import com.hofaabasics.order.ordering.domain.CustomerId;
@@ -14,10 +15,14 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.slf4j.MDC;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -49,7 +54,7 @@ class DualWriteIT {
     @Autowired JdbcClient jdbc;
 
     /** Reads the topic from the beginning for up to 10 s, looking for a record with this key. */
-    private boolean eventArrives(String topic, String key) {
+    private Optional<ConsumerRecord<String, String>> recordFor(String topic, String key) {
         Map<String, Object> props = Map.of(
                 ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, kafka.getBootstrapServers(),
                 ConsumerConfig.GROUP_ID_CONFIG, "dual-write-it-" + UUID.randomUUID(),
@@ -61,11 +66,15 @@ class DualWriteIT {
             long deadline = System.currentTimeMillis() + 10_000;
             while (System.currentTimeMillis() < deadline) {
                 for (var record : consumer.poll(Duration.ofMillis(500))) {
-                    if (key.equals(record.key())) return true;
+                    if (key.equals(record.key())) return Optional.of(record);
                 }
             }
-            return false;
+            return Optional.empty();
         }
+    }
+
+    private boolean eventArrives(String topic, String key) {
+        return recordFor(topic, key).isPresent();
     }
 
     @Test
@@ -82,20 +91,41 @@ class DualWriteIT {
         assertThat(eventArrives("orders.events", id.value().toString())).isFalse();   // ...and nothing on Kafka
     }
 
-    @Test
-    void aCommittedOrderLeavesExactlyOneUnpublishedEvent() {
-        OrderId id = placeOrder.place(new PlaceOrderCommand(
-                new CustomerId("alice-" + UUID.randomUUID()), Map.of("LAP-001", 2)));
+    @Autowired JsonMapper json;
 
-        assertThat(orders.findById(id)).isPresent();
-        Map<String, Object> row = jdbc.sql("""
-                SELECT event_type, topic, published_at, payload->'payload'->>'totalCents' AS total
-                FROM orders.outbox WHERE aggregate_id = :id
-                """).param("id", id.value().toString()).query().singleRow();
-        assertThat(row.get("event_type")).isEqualTo("OrderPlaced");
-        assertThat(row.get("topic")).isEqualTo("orders.events");
-        assertThat(row.get("published_at")).isNull();                                 // waiting for the relay (Step 6.5)
-        assertThat(row.get("total")).isEqualTo("2000");                               // 2 x $10.00 from FixedPrices
+    @Test
+    void aCommittedOrderIsPublishedByTheRelay() {
+        String correlationId = "it-" + UUID.randomUUID();
+        MDC.put("correlationId", correlationId);                  // what CorrelationIdFilter does for a real request
+        OrderId id;
+        try {
+            id = placeOrder.place(new PlaceOrderCommand(
+                    new CustomerId("alice-" + UUID.randomUUID()), Map.of("LAP-001", 2)));
+        } finally {
+            MDC.remove("correlationId");
+        }
+
+        var record = recordFor("orders.events", id.value().toString());
+        assertThat(record).as("the relay sent the event to Kafka").isPresent();
+        assertThat(new String(record.get().headers().lastHeader("correlationId").value(), UTF_8)).isEqualTo(correlationId);
+        var envelope = json.readTree(record.get().value());
+        assertThat(envelope.path("eventType").asString()).isEqualTo("OrderPlaced");
+        assertThat(envelope.path("payload").path("totalCents").asLong()).isEqualTo(2000);
+
+        assertThat(outboxRowsFor(id)).isEqualTo(1);                // exactly one event per order
+        assertThat(eventuallyPublished(id)).isTrue();              // and the relay marked it
+    }
+
+    /** The row is marked in the relay's transaction right after Kafka's ack; give it a moment. */
+    private boolean eventuallyPublished(OrderId id) {
+        long deadline = System.currentTimeMillis() + 5_000;
+        while (System.currentTimeMillis() < deadline) {
+            long published = jdbc.sql("SELECT count(*) FROM orders.outbox WHERE aggregate_id = :id AND published_at IS NOT NULL")
+                    .param("id", id.value().toString()).query(Long.class).single();
+            if (published == 1) return true;
+            try { Thread.sleep(200); } catch (InterruptedException e) { Thread.currentThread().interrupt(); return false; }
+        }
+        return false;
     }
 
     private long outboxRowsFor(OrderId id) {

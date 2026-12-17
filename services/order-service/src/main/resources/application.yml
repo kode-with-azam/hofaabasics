@@ -17,13 +17,22 @@ spring:
     schemas: orders                                  # creates the schema; history lives in it
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      properties:
+        max.block.ms: 5000           # Kafka down: give up after 5 s instead of 60; the relay retries next round
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000   # Kafka requires >= linger.ms + request.timeout.ms
   threads.virtual.enabled: true                      # Java 25 virtual threads for request handling
   security:
     oauth2:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/hofaabasics}
-hofaa.clients.storefront:
-  base-url: ${STOREFRONT_SERVICE_URL:http://localhost:8091}
-  connect-timeout: 500ms
-  read-timeout: 2s          
+hofaa:
+  clients.storefront:
+    base-url: ${STOREFRONT_SERVICE_URL:http://localhost:8091}
+    connect-timeout: 500ms
+    read-timeout: 2s  
+  outbox.relay:
+    interval: 500ms
+    batch-size: 100  

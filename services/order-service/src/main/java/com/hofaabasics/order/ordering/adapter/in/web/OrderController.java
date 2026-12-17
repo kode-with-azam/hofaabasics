@@ -4,9 +4,9 @@ import com.hofaabasics.order.ordering.domain.CustomerId;
 import com.hofaabasics.order.ordering.domain.Order;
 import com.hofaabasics.order.ordering.domain.OrderId;
 import com.hofaabasics.order.ordering.domain.OrderSummary;
-import com.hofaabasics.order.ordering.domain.port.in.PlaceOrderUseCase;
 import com.hofaabasics.order.ordering.domain.port.in.GetMyOrderUseCase;
 import com.hofaabasics.order.ordering.domain.port.in.ListMyOrdersUseCase;
+import com.hofaabasics.order.ordering.domain.port.in.PlaceOrderOnceUseCase;
 import com.hofaabasics.order.ordering.domain.port.in.PlaceOrderCommand;
 import com.hofaabasics.platform.web.CursorPage;
 import com.hofaabasics.platform.web.PageSizes;
@@ -28,8 +28,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -53,15 +55,14 @@ class OrderController {
     }
 
     private final ListMyOrdersUseCase listMyOrders;
-    private final PlaceOrderUseCase placeOrder;
+    private final PlaceOrderOnceUseCase placeOrderOnce;
     private final GetMyOrderUseCase getMyOrder;
 
-    OrderController(ListMyOrdersUseCase listMyOrders, PlaceOrderUseCase placeOrder, GetMyOrderUseCase getMyOrder) {
+    OrderController(ListMyOrdersUseCase listMyOrders, PlaceOrderOnceUseCase placeOrderOnce, GetMyOrderUseCase getMyOrder) {
         this.listMyOrders = listMyOrders;
-        this.placeOrder = placeOrder;
+        this.placeOrderOnce = placeOrderOnce;
         this.getMyOrder = getMyOrder;
     }
-
 
     /** GET /api/orders?size=20&cursor=... ; the customer is always the caller, never a parameter. */
     @GetMapping
@@ -73,13 +74,17 @@ class OrderController {
         return new CursorPage<>(items, new CursorPage.Info(items.size(), page.nextCursor(), page.nextCursor() != null));
     }
 
-    /** 201 Created with Location: /api/orders/{id}. The order always belongs to the caller. */
+    /** 201 Created with Location: /api/orders/{id}. Same Idempotency-Key + same body = the same order, replayed. */
     @PostMapping
-    ResponseEntity<PlacedResponse> place(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody PlaceOrderRequest request) {
+    ResponseEntity<PlacedResponse> place(@AuthenticationPrincipal Jwt jwt,
+                                            @RequestHeader("Idempotency-Key") @Pattern(regexp = "[A-Za-z0-9-]{8,64}") String idempotencyKey,
+                                            @Valid @RequestBody PlaceOrderRequest request) {
         Map<String, Integer> quantities = request.lines().stream()
-                .collect(Collectors.toMap(PlaceOrderRequest.Line::sku, PlaceOrderRequest.Line::quantity, Integer::sum));   // same SKU twice: add up
-        var id = placeOrder.place(new PlaceOrderCommand(new CustomerId(jwt.getSubject()), quantities));   // the token's sub, never the body
-        return ResponseEntity.created(URI.create("/api/orders/" + id.value())).body(new PlacedResponse(id.value()));
+                .collect(Collectors.toMap(PlaceOrderRequest.Line::sku, PlaceOrderRequest.Line::quantity, Integer::sum));
+        var placed = placeOrderOnce.place(new PlaceOrderCommand(new CustomerId(jwt.getSubject()), quantities), idempotencyKey);
+        return ResponseEntity.created(URI.create("/api/orders/" + placed.orderId().value()))
+                .header("Idempotent-Replayed", String.valueOf(placed.replayed()))
+                .body(new PlacedResponse(placed.orderId().value()));
     }
 
     /** The order that POST's Location header points to. Someone else's order is a 404, never a 403. */
@@ -87,4 +92,6 @@ class OrderController {
     OrderResponse one(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return OrderResponse.from(getMyOrder.get(new CustomerId(jwt.getSubject()), new OrderId(id)));
     }
+
+    
 }

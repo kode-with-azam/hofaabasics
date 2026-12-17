@@ -2,6 +2,7 @@ package com.hofaabasics.order;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Duration;
 import java.util.Set;
 
 import com.hofaabasics.platform.test.ConstraintNames;
@@ -24,7 +25,8 @@ class ConstraintNamesIT {
 
     @Container @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer(
-            DockerImageName.parse("pgvector/pgvector:pg18").asCompatibleSubstituteFor("postgres"));
+            DockerImageName.parse("pgvector/pgvector:pg18").asCompatibleSubstituteFor("postgres"))
+            .withStartupTimeout(Duration.ofMinutes(3));
 
     @Autowired DataSource dataSource;
     @Autowired JdbcTemplate jdbc;
@@ -41,7 +43,8 @@ class ConstraintNamesIT {
         var exempt = Set.of(
             "orders.sales_tax_rate",      // reference data: the same for every shop, changed only by migrations
             "orders.order_lines",         // written only with its order, never alone; the order row records who and when
-            "orders.outbox");             // plumbing: event rows written with the change they describe, deleted after a few days (Step 6.13); tenant travels as a Kafka header from Phase S1
+            "orders.outbox",              // plumbing: event rows written with the change they describe, deleted after a few days (Step 6.13); tenant travels as a Kafka header from Phase S1
+            "orders.idempotency_key");    // plumbing: remembers one request's result for 24 h; the order row records who and when         
         assertThat(StandardColumns.violations(dataSource, exempt, "orders"))
                 .as("add the standard columns, or exempt the table here with a reason")
                 .isEmpty();

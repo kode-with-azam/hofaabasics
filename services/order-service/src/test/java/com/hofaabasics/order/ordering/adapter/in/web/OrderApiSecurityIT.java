@@ -85,14 +85,14 @@ class OrderApiSecurityIT {
 
     @Test
     void placingWithoutATokenIs401() throws Exception {
-        mvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content("{\"lines\":[]}"))
+        mvc.perform(post("/api/orders").header("Idempotency-Key", UUID.randomUUID().toString()).contentType(MediaType.APPLICATION_JSON).content("{\"lines\":[]}"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void aCustomerIdInTheBodyIsIgnored() throws Exception {
         String alice = "alice-" + UUID.randomUUID();
-        var result = mvc.perform(post("/api/orders").with(customer(alice))
+        var result = mvc.perform(post("/api/orders").header("Idempotency-Key", UUID.randomUUID().toString()).with(customer(alice))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 { "customerId": "bob", "lines": [ { "sku": "SKU-1", "quantity": 2 } ] }
@@ -110,9 +110,26 @@ class OrderApiSecurityIT {
 
     @Test
     void anOrderWithoutLinesIs400() throws Exception {
-        mvc.perform(post("/api/orders").with(customer("alice"))
+        mvc.perform(post("/api/orders").header("Idempotency-Key", UUID.randomUUID().toString()).with(customer("alice"))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"lines\":[]}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+    }
+
+    @Test
+    void placingWithoutAnIdempotencyKeyIs400() throws Exception {
+        mvc.perform(post("/api/orders").with(customer("alice-" + UUID.randomUUID()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"lines\":[{\"sku\":\"SKU-1\",\"quantity\":1}]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").exists());          // the platform's ProblemDetail, whatever code it maps to
+    }
+
+    @Test
+    void aMalformedIdempotencyKeyIs400() throws Exception {
+        mvc.perform(post("/api/orders").header("Idempotency-Key", "x").with(customer("alice-" + UUID.randomUUID()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"lines\":[{\"sku\":\"SKU-1\",\"quantity\":1}]}"))
+                .andExpect(status().isBadRequest());               // fails @Pattern: 8 to 64 letters, digits, dashes
     }
 }

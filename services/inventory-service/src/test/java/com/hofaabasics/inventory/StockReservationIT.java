@@ -89,9 +89,9 @@ class StockReservationIT {
     }
 
     private static void waitUntil(BooleanSupplier condition) throws InterruptedException {
-        long deadline = System.currentTimeMillis() + 30_000;     // the first test also waits for the consumer group to form
+        long deadline = System.currentTimeMillis() + 90_000;     // a fresh broker needs ~40 s before the group's first assignment
         while (!condition.getAsBoolean()) {
-            if (System.currentTimeMillis() > deadline) throw new AssertionError("condition not met within 30 s");
+            if (System.currentTimeMillis() > deadline) throw new AssertionError("condition not met within 90 s");
             Thread.sleep(200);
         }
     }

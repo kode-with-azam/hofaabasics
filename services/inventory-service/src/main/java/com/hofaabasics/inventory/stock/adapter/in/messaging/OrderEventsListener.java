@@ -50,7 +50,8 @@ class OrderEventsListener {
             var quantities = event.payload().lines().stream()
                     .collect(toMap(OrderEvent.Line::sku, OrderEvent.Line::quantity, Integer::sum));
             var result = reserveStock.reserve(UUID.fromString(event.payload().orderId()), quantities);
-            log.info("Order {}: {}", event.payload().orderId(), result.reserved() ? "reserved" : "rejected, short of " + result.shortSkus());
+            log.info("Order {} (partition {}): {}", event.payload().orderId(), record.partition(),
+                result.reserved() ? "reserved" : "rejected, short of " + result.shortSkus());
         } finally {
             MDC.remove("correlationId");
         }

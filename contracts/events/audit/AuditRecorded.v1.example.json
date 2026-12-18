@@ -1,0 +1,19 @@
+{
+    "eventId": "6f1c2a9e-4b7d-4c1e-9a3f-2d8e5b6c7a10",
+    "eventType": "AuditRecorded",
+    "version": 1,
+    "occurredAt": "2026-12-18T23:40:12.345678Z",
+    "aggregateId": "LAP-001",
+    "payload": {
+      "tenantId": "hofaa",
+      "actorId": "a1b2c3d4-0000-0000-0000-000000000001",
+      "actorType": "STAFF",
+      "action": "PRICE_CHANGED",
+      "resourceType": "price",
+      "resourceId": "LAP-001",
+      "outcome": "SUCCESS",
+      "sourceService": "storefront-service",
+      "correlationId": "f5e84eb4-0c3e-4f61-9d2a-7b1c0e9a1234",
+      "details": { "fromCents": 129900, "toCents": 119900 }
+    }
+  }

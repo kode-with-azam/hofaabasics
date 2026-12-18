@@ -27,7 +27,7 @@ spring:
     listener:
       concurrency: 3                   # three consumer threads in this JVM; 2 instances x 3 = the topic's 6 partitions
   flyway:
-    schemas: insights                               # creates the schema; history lives in it
+    schemas: audit                                  # creates the schema; history lives in it
   threads.virtual.enabled: true                      # Java 25 virtual threads for request handling
   security:
     oauth2:

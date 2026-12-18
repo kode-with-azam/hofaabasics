@@ -21,8 +21,8 @@ class AuditStoreIT {
         UUID id = UUID.randomUUID();
         jdbc.sql("""
                 INSERT INTO audit.audit_entry (id, tenant_id, occurred_at, actor_id, actor_type, action, resource_type,
-                                               resource_id, outcome, source_service, hash)
-                VALUES (:id, 'hofaa', now(), 'test', 'SYSTEM', 'PRICE_CHANGED', 'price', 'LAP-001', 'SUCCESS', 'test', :hash)
+                               resource_id, outcome, source_service, chain_seq, hash)
+                                VALUES (:id, 'hofaa', now(), 'test', 'SYSTEM', 'PRICE_CHANGED', 'price', 'LAP-001', 'SUCCESS', 'test', 1, :hash)
                 """).param("id", id).param("hash", "0".repeat(64)).update();
 
         assertThatThrownBy(() -> jdbc.sql("UPDATE audit.audit_entry SET action = 'NOTHING' WHERE id = :id").param("id", id).update())

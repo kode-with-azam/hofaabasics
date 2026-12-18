@@ -6,6 +6,7 @@ import static java.util.stream.Collectors.toMap;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.hofaabasics.inventory.stock.domain.port.in.ReserveStockUseCase;
 import com.hofaabasics.inventory.stock.domain.port.out.ProcessedEvents;
+import com.hofaabasics.platform.events.InvalidEventException;
 import java.util.List;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -39,7 +40,7 @@ class OrderEventsListener {
     void on(ConsumerRecord<String, String> record) {
         OrderEvent event = json.readValue(record.value(), OrderEvent.class);
         if (!"OrderPlaced".equals(event.eventType())) return;            // other order events are not ours
-
+        validate(event);                                                  // bad data -> InvalidEventException -> DLQ at once
         var header = record.headers().lastHeader("correlationId");
         if (header != null) MDC.put("correlationId", new String(header.value(), UTF_8));
         try {
@@ -62,5 +63,23 @@ class OrderEventsListener {
     record OrderEvent(UUID eventId, String eventType, int version, String aggregateId, Payload payload) {
         @JsonIgnoreProperties(ignoreUnknown = true) record Payload(String orderId, List<Line> lines) {}
         @JsonIgnoreProperties(ignoreUnknown = true) record Line(String sku, int quantity) {}
+    }
+
+    /** Fields this consumer cannot work without. A failure here is permanent, so it goes to the DLQ without retries. */
+    private static void validate(OrderEvent event) {
+        if (event.eventId() == null || event.payload() == null || event.payload().orderId() == null
+                || event.payload().lines() == null || event.payload().lines().isEmpty()) {
+            throw new InvalidEventException("OrderPlaced needs eventId, payload.orderId and at least one line");
+        }
+        try {
+            UUID.fromString(event.payload().orderId());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidEventException("payload.orderId is not a UUID: " + event.payload().orderId());
+        }
+        for (OrderEvent.Line line : event.payload().lines()) {
+            if (line.sku() == null || line.sku().isBlank() || line.quantity() <= 0) {
+                throw new InvalidEventException("Invalid line " + line);
+            }
+        }
     }
 }

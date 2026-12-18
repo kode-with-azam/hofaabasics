@@ -33,7 +33,9 @@
     <module>services/shipping-service</module>
     <module>services/notification-service</module>
     <module>services/gateway</module>
+    <module>services/insights-service</module>
     <module>tools/datagen</module>
+    
   </modules>
 
   <!-- One version of each shared library for every service (Step 1.1); services add them without <version>. -->

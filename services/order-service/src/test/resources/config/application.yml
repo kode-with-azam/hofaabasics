@@ -1,0 +1,4 @@
+hofaa:
+  outbox:
+    relay:
+      enabled: false   # tests that need the relay switch it on (DualWriteIT)

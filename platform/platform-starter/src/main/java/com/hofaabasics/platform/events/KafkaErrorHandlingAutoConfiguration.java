@@ -20,7 +20,7 @@ import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.support.ExponentialBackOffWithMaxRetries;
 import org.springframework.util.backoff.ExponentialBackOff;
 import org.springframework.transaction.CannotCreateTransactionException;
-
+import org.springframework.kafka.core.ConsumerFactory;
 import tools.jackson.core.JacksonException;
 
 /**
@@ -64,6 +64,12 @@ public class KafkaErrorHandlingAutoConfiguration {
             }
         }
         return false;
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    DlqReplayEndpoint dlqReplayEndpoint(ConsumerFactory<String, String> consumers, KafkaTemplate<Object, Object> kafka) {
+        return new DlqReplayEndpoint(consumers, kafka);
     }
 
     private static ExponentialBackOff untilItIsBack() {

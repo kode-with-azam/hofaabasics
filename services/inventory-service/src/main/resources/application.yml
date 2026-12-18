@@ -1,5 +1,10 @@
 server.port: 8094
 logging.pattern.level: "%5p [%X{correlationId:-}]"
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,dlqreplay     # dlqreplay: Step 6.9b; never routed by the gateway
 spring:
   application.name: inventory-service
   datasource:

@@ -44,7 +44,8 @@ class ConstraintNamesIT {
             "orders.sales_tax_rate",      // reference data: the same for every shop, changed only by migrations
             "orders.order_lines",         // written only with its order, never alone; the order row records who and when
             "orders.outbox",              // plumbing: event rows written with the change they describe, deleted after a few days (Step 6.13); tenant travels as a Kafka header from Phase S1
-            "orders.idempotency_key");    // plumbing: remembers one request's result for 24 h; the order row records who and when         
+            "orders.idempotency_key",    // plumbing: remembers one request's result for 24 h; the order row records who and when         
+            "orders.shedlock");          // plumbing: one lock row per scheduled job
         assertThat(StandardColumns.violations(dataSource, exempt, "orders"))
                 .as("add the standard columns, or exempt the table here with a reason")
                 .isEmpty();

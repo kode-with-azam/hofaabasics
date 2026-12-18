@@ -15,6 +15,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 
 /** Step 6.5: sends committed outbox rows to Kafka. At-least-once: a crash between ack and UPDATE re-sends a row. */
 @Component
@@ -37,11 +38,15 @@ class OutboxRelay {
     }
 
     @Scheduled(fixedDelayString = "${hofaa.outbox.relay.interval:500ms}")
-    void relay() {
+    @SchedulerLock(name = "outboxRelay", lockAtMostFor = "PT5M")     // one relay at a time keeps each order's events in order
+    public void relay() {
+        int total = 0;
         Integer sent;
         do {
             sent = transaction.execute(status -> publishBatch());
+            total += sent == null ? 0 : sent;
         } while (sent != null && sent == batchSize);          // a full batch means a backlog: keep draining
+        if (total > 0) log.info("Outbox relay sent {} event(s)", total);
     }
 
     private int publishBatch() {

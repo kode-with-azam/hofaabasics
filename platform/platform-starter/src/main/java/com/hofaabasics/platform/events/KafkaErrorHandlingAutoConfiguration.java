@@ -1,6 +1,10 @@
 package com.hofaabasics.platform.events;
 
 import java.time.Duration;
+import java.sql.SQLException;
+import java.sql.SQLRecoverableException;
+import java.sql.SQLTransientConnectionException;
+
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -15,6 +19,8 @@ import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.support.ExponentialBackOffWithMaxRetries;
 import org.springframework.util.backoff.ExponentialBackOff;
+import org.springframework.transaction.CannotCreateTransactionException;
+
 import tools.jackson.core.JacksonException;
 
 /**
@@ -45,9 +51,17 @@ public class KafkaErrorHandlingAutoConfiguration {
     }
 
     /** The database (or another resource) is unreachable: every event would fail the same way, so wait instead of dead-lettering. */
-    private static boolean infrastructureDown(Throwable ex) {
+    static boolean infrastructureDown(Throwable ex) {
         for (Throwable t = ex; t != null; t = t.getCause()) {
-            if (t instanceof DataAccessResourceFailureException || t instanceof TransientDataAccessException) return true;
+            if (t instanceof DataAccessResourceFailureException          // Spring: CannotGetJdbcConnectionException and friends
+                    || t instanceof TransientDataAccessException
+                    || t instanceof CannotCreateTransactionException      // @Transactional could not even open a transaction
+                    || t instanceof SQLTransientConnectionException       // Hikari: no connection within its timeout
+                    || t instanceof SQLRecoverableException
+                    || (t instanceof SQLException sql && sql.getSQLState() != null
+                        && sql.getSQLState().startsWith("08"))) {           // SQL standard class 08 = "connection exception"
+                return true;
+            }
         }
         return false;
     }

@@ -38,7 +38,9 @@ class ConstraintNamesIT {
 
     @Test
     void everyBusinessTableHasTheStandardColumns() throws Exception {
-        assertThat(StandardColumns.violations(dataSource, Set.of(), "inventory"))   // "payment" in payment-service
+        Set<String> exempt = Set.of(
+                "inventory.processed_event");   // plumbing: which events this service has handled; deleted after the redelivery window (Step 6.13)
+        assertThat(StandardColumns.violations(dataSource, exempt, "inventory"))
                 .as("add the standard columns, or exempt the table here with a reason")
                 .isEmpty();
     }

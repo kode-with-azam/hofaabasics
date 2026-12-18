@@ -13,6 +13,10 @@ spring:
     open-in-view: false                              # never hold a DB connection while rendering the response
     hibernate.ddl-auto: validate                     # Flyway creates tables; Hibernate only checks them
     properties.hibernate.jdbc.batch_size: 50
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest      # a new consumer group starts from the oldest event, so nothing is missed
   flyway:
     schemas: inventory                               # creates the schema; history lives in it
   threads.virtual.enabled: true                      # Java 25 virtual threads for request handling

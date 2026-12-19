@@ -8,6 +8,9 @@ import com.hofaabasics.insights.audit.domain.port.out.AuditLedger.ChainHead;
 import com.hofaabasics.insights.audit.domain.port.out.AuditLedger.StoredEntry;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Map;
+import java.util.List;
+import java.util.TreeMap;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,5 +53,16 @@ class AuditChainService implements AppendAuditEntryUseCase, VerifyAuditChainUseC
             expectedSeq++;
         }
         return Optional.empty();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ChainCheck checkAll() {
+        Map<String, UUID> broken = new TreeMap<>();
+        List<String> shops = ledger.tenants();
+        for (String shop : shops) {
+            firstBroken(shop).ifPresent(id -> broken.put(shop, id));
+        }
+        return new ChainCheck(shops.size(), broken);
     }
 }

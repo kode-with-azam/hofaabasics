@@ -93,4 +93,9 @@ class JdbcAuditLedger implements AuditLedger {
                 rs.getString("correlation_id"), details == null ? null : json.readValue(details, MAP));
         return new StoredEntry(entry, rs.getLong("chain_seq"), rs.getString("prev_hash"), rs.getString("hash"));
     }
+    
+    @Override
+    public List<String> tenants() {
+        return jdbc.sql("SELECT tenant_id FROM audit.chain_head ORDER BY tenant_id").query(String.class).list();
+    }
 }

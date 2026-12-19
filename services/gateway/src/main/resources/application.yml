@@ -39,4 +39,7 @@ spring:
       - id: notifications
         uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8098}
         predicates: [ "Path=/api/notifications/**" ]
+      - id: insights     # tenant and analytics routes are added in the phases that create those services
+        uri: ${INSIGHTS_SERVICE_URL:http://localhost:8099}
+        predicates: [ "Path=/api/admin/audit/**,/api/admin/reports/**,/api/admin/exports/**" ]
       # insights, tenant and analytics routes are added in the phases that create those services

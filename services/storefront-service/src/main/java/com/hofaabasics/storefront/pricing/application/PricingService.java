@@ -3,6 +3,7 @@ package com.hofaabasics.storefront.pricing.application;
 import com.hofaabasics.platform.money.Money;
 import com.hofaabasics.storefront.pricing.PriceQueries;
 import com.hofaabasics.storefront.pricing.domain.port.in.GetPrices;
+import com.hofaabasics.platform.aop.AuditedAction;
 import com.hofaabasics.storefront.pricing.domain.port.in.SetListPrice;
 import com.hofaabasics.storefront.pricing.domain.port.out.PriceBook;
 import java.time.Clock;
@@ -30,6 +31,7 @@ class PricingService implements PriceQueries, GetPrices, SetListPrice {
     }
 
     @Override @Transactional
+    @AuditedAction(action = "PRICE_CHANGED", resourceType = "price", resourceId = "#sku")
     public void set(String sku, long listCents) {
         if (listCents <= 0) throw new IllegalArgumentException("listCents must be positive");   // the controller validates first
         book.setListPrice(sku, listCents);

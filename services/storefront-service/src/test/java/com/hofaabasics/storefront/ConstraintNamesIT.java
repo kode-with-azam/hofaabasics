@@ -44,7 +44,9 @@ class ConstraintNamesIT {
     void everyBusinessTableHasTheStandardColumns() throws Exception {
         var exempt = Set.of(
                 "pricing.price_history",      // Envers history: revinfo records who, when and which shop
-                "pricing.revinfo");           // Envers revisions: has actor and tenant_id of its own
+                "pricing.revinfo",            // Envers revisions: has actor and tenant_id of its own
+                "pricing.outbox",             // Step 6.11c: a delivery queue for the platform relay, not business data
+                "pricing.shedlock");          // Step 6.11c: ShedLock's own table layout
         assertThat(StandardColumns.violations(dataSource, exempt, "pricing", "users"))
                 .as("add the standard columns, or exempt the table here with a reason")
                 .isEmpty();

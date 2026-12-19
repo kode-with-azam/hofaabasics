@@ -10,6 +10,7 @@ import org.slf4j.MDC;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 /** Step 6.11c: every @AuditedAction becomes an AuditRecorded row in this service's outbox, in the same transaction. */
 public class OutboxAuditTrail implements AuditTrail {
@@ -31,7 +32,9 @@ public class OutboxAuditTrail implements AuditTrail {
     public void record(String action, String resourceType, String resourceId) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         boolean user = auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal());
-        String actorId = user ? auth.getName() : "system";             // the token's subject: an ID, never a name or email
+        String actorId = !user ? "system"
+                : auth instanceof JwtAuthenticationToken jwt ? jwt.getToken().getSubject()   // Keycloak's user ID, never changes
+                : auth.getName();
         String actorType = !user ? "SYSTEM"
                 : auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).anyMatch(STAFF_ROLES::contains)
                         ? "STAFF" : "USER";

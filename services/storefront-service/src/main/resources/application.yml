@@ -33,3 +33,5 @@ hofaa:
     schemas: [pricing, users]                # one Flyway run per module, not spring.flyway.schemas
   security:
     public-get-paths: ["/api/products/**", "/api/prices/**"]
+  outbox.table: pricing.outbox           # Step 6.11c: the platform's outbox and relay
+  shedlock.table: pricing.shedlock       # Step 6.11c: the platform's lock provider  

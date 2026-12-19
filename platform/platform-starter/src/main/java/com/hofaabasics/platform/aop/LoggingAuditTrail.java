@@ -8,4 +8,9 @@ class LoggingAuditTrail implements AuditTrail {
     public void record(String action, String resourceType, String resourceId) {
         log.info("audit action={} resourceType={} resourceId={}", action, resourceType, resourceId);
     }
+
+    @Override
+    public void record(String action, String resourceType, String resourceId, String outcome) {
+        log.info("audit action={} resourceType={} resourceId={} outcome={}", action, resourceType, resourceId, outcome);
+    }
 }

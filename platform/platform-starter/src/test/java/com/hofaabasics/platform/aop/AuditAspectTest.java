@@ -17,7 +17,7 @@ class AuditAspectTest {
 
     static class RecordingTrail implements AuditTrail {
         final List<String> entries = new ArrayList<>();
-        @Override public void record(String action, String resourceType, String resourceId) {
+        @Override public void record(String action, String resourceType, String resourceId, String outcome) {
             entries.add(action + " " + resourceType + " " + resourceId);
         }
     }

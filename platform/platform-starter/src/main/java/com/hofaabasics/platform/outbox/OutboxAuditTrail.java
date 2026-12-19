@@ -29,7 +29,7 @@ public class OutboxAuditTrail implements AuditTrail {
     }
 
     @Override
-    public void record(String action, String resourceType, String resourceId) {
+    public void record(String action, String resourceType, String resourceId, String outcome) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         boolean user = auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal());
         String actorId = !user ? "system"
@@ -47,7 +47,7 @@ public class OutboxAuditTrail implements AuditTrail {
         payload.put("action", action);
         payload.put("resourceType", resourceType);
         payload.put("resourceId", resourceId);
-        payload.put("outcome", "SUCCESS");
+        payload.put("outcome", outcome);
         payload.put("sourceService", sourceService);
         payload.put("correlationId", MDC.get("correlationId"));
 

@@ -33,6 +33,9 @@ hofaa:
     base-url: ${STOREFRONT_SERVICE_URL:http://localhost:8091}
     connect-timeout: 500ms
     read-timeout: 2s  
-  outbox.relay:
-    interval: 500ms
-    batch-size: 100
+  outbox:
+    table: orders.outbox            # Step 6.11c: the platform's outbox and relay use this table
+    relay:
+      interval: 500ms
+      batch-size: 100
+  shedlock.table: orders.shedlock        # Step 6.11c: the platform's lock provider uses this table    

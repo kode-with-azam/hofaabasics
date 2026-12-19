@@ -17,12 +17,16 @@ variable "load_test_user_password" {
   type      = string
   sensitive = true
 }
-
+variable "kc_insights_service_client_secret" {
+  type      = string
+  sensitive = true
+}
 provider "keycloak" {
   url       = "http://localhost:8180"
   client_id = "admin-cli"
   username  = "admin"
   password  = var.keycloak_admin_password
+  client_timeout = 60          # seconds; a busy local Keycloak can take a while to answer
 }
 
 resource "keycloak_realm" "hofaabasics" {
@@ -102,4 +106,36 @@ resource "keycloak_user_roles" "test" {
   user_id    = keycloak_user.test[each.key].id
   role_ids   = [for r in each.value.roles : keycloak_role.realm[r].id]
   exhaustive = false        # add our roles; leave Keycloak's default roles (offline_access, ...) in place
+}
+# Step 6.11d: Keycloak keeps logins, failed logins and role changes for 30 days; insights-service imports them
+resource "keycloak_realm_events" "audit" {
+  realm_id                     = keycloak_realm.hofaabasics.id
+  events_enabled               = true
+  events_expiration            = 30 * 24 * 60 * 60          # seconds
+  enabled_event_types          = ["LOGIN", "LOGIN_ERROR"]   # not every token refresh
+  events_listeners             = ["jboss-logging"]
+  admin_events_enabled         = true
+  admin_events_details_enabled = true                       # role-mapping events then carry the role names
+}
+
+# insights-service's own identity: it may read events and nothing else
+resource "keycloak_openid_client" "insights_service" {
+  realm_id                 = keycloak_realm.hofaabasics.id
+  client_id                = "hofaa-insights-service"
+  access_type              = "CONFIDENTIAL"
+  client_secret            = var.kc_insights_service_client_secret
+  standard_flow_enabled    = false                          # no browser logins
+  service_accounts_enabled = true                           # client-credentials tokens only
+}
+
+data "keycloak_openid_client" "realm_management" {
+  realm_id  = keycloak_realm.hofaabasics.id
+  client_id = "realm-management"                            # Keycloak's built-in client that holds the admin roles
+}
+
+resource "keycloak_openid_client_service_account_role" "insights_view_events" {
+  realm_id                = keycloak_realm.hofaabasics.id
+  service_account_user_id = keycloak_openid_client.insights_service.service_account_user_id
+  client_id               = data.keycloak_openid_client.realm_management.id
+  role                    = "view-events"                   # the smallest permission that works
 }

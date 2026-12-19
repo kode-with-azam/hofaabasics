@@ -12,13 +12,17 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.core.Ordered;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.core.annotation.Order;
+import io.micrometer.core.instrument.MeterRegistry;
 
 /** Step 6.10, shared: scheduled jobs run on one instance at a time. On when a service names its lock table. */
 @AutoConfiguration
 @ConditionalOnClass(name = "net.javacrumbs.shedlock.provider.jdbctemplate.JdbcTemplateLockProvider")
 @ConditionalOnProperty(name = "hofaa.shedlock.table")
 @EnableScheduling
-@EnableSchedulerLock(defaultLockAtMostFor = "PT1M")
+@EnableSchedulerLock(defaultLockAtMostFor = "PT1M", order = Ordered.HIGHEST_PRECEDENCE + 100)   // ShedLock outermost: lock first
 public class PlatformSchedulingAutoConfiguration {
 
     @Bean
@@ -31,5 +35,11 @@ public class PlatformSchedulingAutoConfiguration {
                 .usingDbTime()                                                      // one clock for all instances
                 .withLockedByValue(app + ":" + port + ":" + ProcessHandle.current().pid())   // who holds it, readable
                 .build());
+    }
+
+    @Bean
+    @Order(Ordered.HIGHEST_PRECEDENCE + 200)                // just inside the lock, outside any @Transactional
+    JobMetricsAspect jobMetricsAspect(ObjectProvider<MeterRegistry> registry) {
+        return new JobMetricsAspect(registry);
     }
 }

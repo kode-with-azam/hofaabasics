@@ -89,7 +89,7 @@
 			<artifactId>spring-jdbc</artifactId>
 			<optional>true</optional>
 		</dependency>	
-        <dependency>
+    <dependency>
       <groupId>net.javacrumbs.shedlock</groupId>
       <artifactId>shedlock-spring</artifactId>
       <optional>true</optional>
@@ -99,5 +99,10 @@
       <artifactId>shedlock-provider-jdbc-template</artifactId>
       <optional>true</optional>
     </dependency>	
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-core</artifactId>
+      <optional>true</optional>
+    </dependency>
   </dependencies>
 </project>

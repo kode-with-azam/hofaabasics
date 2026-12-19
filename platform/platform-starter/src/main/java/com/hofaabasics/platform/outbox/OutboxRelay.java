@@ -36,7 +36,7 @@ public class OutboxRelay {
 
     @Scheduled(fixedDelayString = "${hofaa.outbox.relay.interval:500ms}")
     @SchedulerLock(name = "outboxRelay", lockAtMostFor = "PT5M")     // one relay at a time keeps each key's events in order
-    public void relay() {
+    public Integer relay() {
         int total = 0;
         Integer sent;
         do {
@@ -44,6 +44,7 @@ public class OutboxRelay {
             total += sent == null ? 0 : sent;
         } while (sent != null && sent == batchSize);                  // a full batch means a backlog: keep draining
         if (total > 0) log.info("Outbox relay sent {} event(s) from {}", total, table);
+        return total;
     }
 
     private int publishBatch() {

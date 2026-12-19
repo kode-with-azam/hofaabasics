@@ -26,15 +26,12 @@ public class KeycloakEventImportJob {
 
     @Scheduled(fixedDelayString = "${hofaa.keycloak-events.interval:60s}", initialDelayString = "PT20S")
     @SchedulerLock(name = "keycloakEventImport", lockAtMostFor = "PT10M")
-    public void run() {
-        if (!source.configured()) return;
-        try {
-            ImportResult result = importer.importNew();
-            if (result.appended() > 0) {
-                log.info("Imported {} Keycloak event(s) into the audit trail ({} read)", result.appended(), result.fetched());
-            }
-        } catch (RuntimeException e) {                           // Keycloak down: try again next minute, from the same checkpoint
-            log.warn("Keycloak event import failed, will retry: {}", e.toString());
+    public Integer run() {
+        if (!source.configured()) return 0;
+        ImportResult result = importer.importNew();      // a failure propagates: Spring logs it, the success time stays put
+        if (result.appended() > 0) {
+            log.info("Imported {} Keycloak event(s) into the audit trail ({} read)", result.appended(), result.fetched());
         }
+        return result.appended();
     }
 }

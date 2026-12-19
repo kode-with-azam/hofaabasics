@@ -23,9 +23,9 @@ public class IdempotencyKeyCleanupJob {
         this.transaction = transaction;
     }
 
-    @Scheduled(cron = "${hofaa.idempotency.cleanup-cron:0 17 * * * *}")     // hourly at :17, away from the top of the hour
+    @Scheduled(cron = "${hofaa.idempotency.cleanup-cron:0 17 * * * *}", zone = "UTC")     // hourly at :17, away from the top of the hour
     @SchedulerLock(name = "idempotencyKeyCleanup", lockAtMostFor = "PT10M", lockAtLeastFor = "PT1M")
-    public void deleteExpired() {
+    public Integer deleteExpired() {
         int total = 0;
         int deleted;
         do {
@@ -36,5 +36,6 @@ public class IdempotencyKeyCleanupJob {
             total += deleted;
         } while (deleted == BATCH);                                          // a full batch: there may be more
         if (total > 0) log.info("Deleted {} expired idempotency key(s)", total);
+        return total;
     }
 }

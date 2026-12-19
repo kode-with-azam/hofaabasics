@@ -4,7 +4,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,dlqreplay     # dlqreplay: Step 6.9b; never routed by the gateway
+        include: health,dlqreplay,scheduledtasks,metrics   # Step 6.12; all but health need platform-root
 spring:
   application.name: insights-service
   datasource:

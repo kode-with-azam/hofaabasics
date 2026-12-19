@@ -1,5 +1,10 @@
 server.port: 8091
 logging.pattern.level: "%5p [%X{correlationId:-}]"
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,dlqreplay,scheduledtasks,metrics   # Step 6.12; all but health need platform-root
 spring:
   application.name: storefront-service
   datasource:

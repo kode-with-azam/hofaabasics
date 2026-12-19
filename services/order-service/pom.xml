@@ -8,24 +8,9 @@
 		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../../pom.xml</relativePath>
 	</parent>
-	<groupId>com.hofaabasics</groupId>
 	<artifactId>order-service</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
+	<name>Hofaabasics order service</name>
+	<description>Orders, checkout and the order saga</description>
 	<properties>
 		<java.version>25</java.version>
 		<spring-modulith.version>2.2.0-M1</spring-modulith.version>

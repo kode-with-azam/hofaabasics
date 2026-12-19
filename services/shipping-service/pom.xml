@@ -8,24 +8,9 @@
 		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../../pom.xml</relativePath>
 	</parent>
-	<groupId>com.hofaabasics</groupId>
 	<artifactId>shipping-service</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
+	<name>Hofaabasics shipping service</name>
+	<description>Shipments and carriers</description>
 	<properties>
 		<java.version>25</java.version>
 	</properties>

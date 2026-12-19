@@ -10,7 +10,8 @@
     <relativePath>../../pom.xml</relativePath>
   </parent>
   <artifactId>gateway</artifactId>
-  <name>gateway</name>
+	<name>Hofaabasics gateway</name>
+	<description>The single entry point: routing, tokens, rate limits</description>
 
   <dependencies>
     <dependency>

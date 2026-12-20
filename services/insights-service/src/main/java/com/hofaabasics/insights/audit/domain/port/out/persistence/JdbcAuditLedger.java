@@ -76,12 +76,29 @@ class JdbcAuditLedger implements AuditLedger {
     }
 
     @Override
-    public List<StoredEntry> chain(String tenantId) {
+    public List<StoredEntry> chain(String tenantId, long afterSeq) {
         return jdbc.sql("""
                 SELECT id, tenant_id, occurred_at, actor_id, actor_type, action, resource_type, resource_id, outcome,
                        source_service, correlation_id, details::text AS details, chain_seq, prev_hash, hash
-                FROM audit.audit_entry WHERE tenant_id = :t ORDER BY chain_seq
-                """).param("t", tenantId).query(this::stored).list();
+                FROM audit.audit_entry WHERE tenant_id = :t AND chain_seq > :after ORDER BY chain_seq
+                """).param("t", tenantId).param("after", afterSeq).query(this::stored).list();
+    }
+
+    @Override
+    public Optional<Checkpoint> checkpoint(String tenantId) {
+        return jdbc.sql("SELECT verified_seq, verified_hash FROM audit.chain_checkpoint WHERE tenant_id = :t")
+                .param("t", tenantId)
+                .query((rs, n) -> new Checkpoint(rs.getLong("verified_seq"), rs.getString("verified_hash"))).optional();
+    }
+
+    @Override
+    public void saveCheckpoint(String tenantId, long seq, String hash) {
+        jdbc.sql("""
+                INSERT INTO audit.chain_checkpoint (tenant_id, verified_seq, verified_hash) VALUES (:t, :seq, :hash)
+                ON CONFLICT (tenant_id) DO UPDATE
+                  SET verified_seq = EXCLUDED.verified_seq, verified_hash = EXCLUDED.verified_hash, verified_at = now()
+                  WHERE audit.chain_checkpoint.verified_seq < EXCLUDED.verified_seq      -- never moves backwards
+                """).param("t", tenantId).param("seq", seq).param("hash", hash).update();
     }
 
     private StoredEntry stored(ResultSet rs, int row) throws SQLException {

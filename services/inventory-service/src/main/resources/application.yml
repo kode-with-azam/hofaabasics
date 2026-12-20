@@ -34,3 +34,9 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/hofaabasics}
+hofaa:
+  shedlock.table: inventory.shedlock     # Step 6.13: scheduling and the lock, for the retention job
+  retention:                             # run nightly by the platform's RetentionJob (docs/retention.md)
+    enabled: true
+    rules:
+      - { name: processed-event, table: inventory.processed_event, where: "processed_at < now() - interval '14 days'" }

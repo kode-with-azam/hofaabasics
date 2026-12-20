@@ -43,7 +43,8 @@ class ConstraintNamesIT {
                 "audit.audit_entry",    // append-only log: its own actor/time columns; no updates, so no updated_*
                 "audit.chain_head",     // plumbing: the latest hash per shop
                 "audit.shedlock",      // Step 6.11d: ShedLock's own table layout
-                "audit.import_checkpoint");  // plumbing: import position per source
+                "audit.import_checkpoint",  // plumbing: import position per source
+                "audit.chain_checkpoint");  // plumbing: verified position per shop
         assertThat(StandardColumns.violations(dataSource, exempt, "audit"))
                 .filteredOn(v -> !v.matches(".*audit_entry_\\d{4}_\\d{2}.*"))   // partitions follow their parent
                 .as("add the standard columns, or exempt the table here with a reason")

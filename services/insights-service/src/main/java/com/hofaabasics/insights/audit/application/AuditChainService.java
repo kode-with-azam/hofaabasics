@@ -42,27 +42,43 @@ class AuditChainService implements AppendAuditEntryUseCase, VerifyAuditChainUseC
     @Override
     @Transactional(readOnly = true)
     public Optional<UUID> firstBroken(String tenantId) {
-        String expectedPrev = null;
-        long expectedSeq = 1;
-        for (StoredEntry stored : ledger.chain(tenantId)) {
-            boolean intact = stored.seq() == expectedSeq                                     // nothing missing or reordered
-                    && Objects.equals(stored.prevHash(), expectedPrev)                       // linked to the previous entry
-                    && stored.hash().equals(hasher.hash(stored.prevHash(), stored.seq(), stored.entry()));   // unchanged
-            if (!intact) return Optional.of(stored.entry().id());
-            expectedPrev = stored.hash();
-            expectedSeq++;
-        }
-        return Optional.empty();
+        return verify(tenantId).broken();
     }
 
+
     @Override
-    @Transactional(readOnly = true)
+    @Transactional                                                    // writes the checkpoints
     public ChainCheck checkAll() {
         Map<String, UUID> broken = new TreeMap<>();
         List<String> shops = ledger.tenants();
         for (String shop : shops) {
-            firstBroken(shop).ifPresent(id -> broken.put(shop, id));
+            Verification result = verify(shop);
+            if (result.broken().isPresent()) {
+                broken.put(shop, result.broken().get());              // checkpoint stays: reported again tomorrow
+            } else if (result.lastVerified() != null) {
+                ledger.saveCheckpoint(shop, result.lastVerified().seq(), result.lastVerified().hash());
+            }
         }
         return new ChainCheck(shops.size(), broken);
     }
+
+    /** From the shop's checkpoint (or the start): every later entry must follow on, link and hash correctly. */
+    private Verification verify(String tenantId) {
+        Optional<AuditLedger.Checkpoint> from = ledger.checkpoint(tenantId);
+        String expectedPrev = from.map(AuditLedger.Checkpoint::hash).orElse(null);
+        long expectedSeq = from.map(AuditLedger.Checkpoint::seq).orElse(0L) + 1;
+        StoredEntry last = null;
+        for (StoredEntry stored : ledger.chain(tenantId, expectedSeq - 1)) {
+            boolean intact = stored.seq() == expectedSeq
+                    && Objects.equals(stored.prevHash(), expectedPrev)
+                    && stored.hash().equals(hasher.hash(stored.prevHash(), stored.seq(), stored.entry()));
+            if (!intact) return new Verification(Optional.of(stored.entry().id()), null);
+            expectedPrev = stored.hash();
+            expectedSeq++;
+            last = stored;
+        }
+        return new Verification(Optional.empty(), last);
+    }
+
+    private record Verification(Optional<UUID> broken, StoredEntry lastVerified) {}
 }

@@ -4,6 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.UUID;
+import java.time.YearMonth;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,10 +40,13 @@ class AuditStoreIT {
 
     @Test
     void thisMonthAndTheNextThreeHavePartitions() {
-        long partitions = jdbc.sql("""
-                SELECT count(*) FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid
+        List<String> names = jdbc.sql("""
+                SELECT c.relname FROM pg_inherits i JOIN pg_class c ON c.oid = i.inhrelid
                 WHERE i.inhparent = 'audit.audit_entry'::regclass
-                """).query(Long.class).single();
-        assertThat(partitions).isEqualTo(4);
+                """).query(String.class).list();
+        YearMonth now = YearMonth.now(ZoneOffset.UTC);
+        for (int i = 0; i <= 3; i++) {
+            assertThat(names).contains("audit_entry_" + now.plusMonths(i).format(DateTimeFormatter.ofPattern("yyyy_MM")));
+        }
     }
 }

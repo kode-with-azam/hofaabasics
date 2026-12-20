@@ -39,7 +39,8 @@ class ConstraintNamesIT {
     @Test
     void everyBusinessTableHasTheStandardColumns() throws Exception {
         Set<String> exempt = Set.of(
-                "inventory.processed_event");   // plumbing: which events this service has handled; deleted after the redelivery window (Step 6.13)
+                "inventory.processed_event",   // plumbing: which events this service has handled; deleted after the redelivery window (Step 6.13)
+                "inventory.shedlock"); // Step 6.13: ShedLock's own table layout
         assertThat(StandardColumns.violations(dataSource, exempt, "inventory"))
                 .as("add the standard columns, or exempt the table here with a reason")
                 .isEmpty();

@@ -150,11 +150,7 @@
           </annotationProcessorPaths>
           <compilerArgs><arg>-Amapstruct.defaultComponentModel=spring</arg></compilerArgs>
         </configuration>
-      </plugin>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-failsafe-plugin</artifactId>
-      </plugin>
+      </plugin>      
       <!-- Step 6.12 cleanup: load Mockito as a Java agent instead of letting it attach itself at runtime (JDK 21+ warns, later JDKs refuse) -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

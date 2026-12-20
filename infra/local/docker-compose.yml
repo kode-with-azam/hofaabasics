@@ -60,6 +60,11 @@ services:
     image: axllent/mailpit
     ports: ["8025:8025", "1025:1025"]
 
+  payment-provider:                     # Step 7.1: a fake card provider (WireMock) we can make slow or broken
+    image: wiremock/wiremock:3.13.0
+    ports: ["9561:8080"]
+    volumes: ["./wiremock:/home/wiremock"]
+    
   envoy:                                      # the edge: everything from the browser enters here (Step 4.4)
     image: envoyproxy/envoy:v1.40-latest
     volumes: ["./envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro"]

@@ -14,10 +14,22 @@ spring:
     hibernate.ddl-auto: validate                     # Flyway creates tables; Hibernate only checks them
     properties.hibernate.jdbc.batch_size: 50
   flyway:
-    schemas: payment                                 # creates the schema; history lives in it
+    schemas: payment 
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest      # payment must see every order (unlike notification)
+      properties:
+        group.protocol: consumer
+    listener:
+      concurrency: 3                                  # creates the schema; history lives in it
   threads.virtual.enabled: true                      # Java 25 virtual threads for request handling
   security:
     oauth2:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/hofaabasics}
+hofaa:
+  clients:
+    payment-provider:
+      base-url: ${PAYMENT_PROVIDER_URL:http://localhost:9561}   # WireMock locally (Step 7.1)          

@@ -40,3 +40,7 @@ hofaa:
     public-get-paths: ["/api/products/**", "/api/prices/**"]
   outbox.table: pricing.outbox           # Step 6.11c: the platform's outbox and relay
   shedlock.table: pricing.shedlock       # Step 6.11c: the platform's lock provider  
+  retention:                             # Step 6.13: run nightly by the platform's RetentionJob (docs/retention.md)
+    enabled: true
+    rules:
+      - { name: outbox, table: pricing.outbox, where: "published_at < now() - interval '7 days'" }

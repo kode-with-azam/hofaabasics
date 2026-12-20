@@ -9,3 +9,4 @@ com.hofaabasics.platform.crypto.PlatformCryptoAutoConfiguration
 com.hofaabasics.platform.events.KafkaErrorHandlingAutoConfiguration
 com.hofaabasics.platform.outbox.OutboxAutoConfiguration
 com.hofaabasics.platform.scheduling.PlatformSchedulingAutoConfiguration
+com.hofaabasics.platform.retention.RetentionAutoConfiguration

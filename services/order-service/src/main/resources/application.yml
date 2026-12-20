@@ -43,4 +43,8 @@ hofaa:
     relay:
       interval: 500ms
       batch-size: 100
-  shedlock.table: orders.shedlock        # Step 6.11c: the platform's lock provider uses this table    
+  shedlock.table: orders.shedlock        # Step 6.11c: the platform's lock provider uses this table
+  retention:                             # Step 6.13: run nightly by the platform's RetentionJob (docs/retention.md)
+    enabled: true
+    rules:
+      - { name: outbox, table: orders.outbox, where: "published_at < now() - interval '7 days'" }    

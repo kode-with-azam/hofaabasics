@@ -10,3 +10,18 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/hofaabasics}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: latest        # a new group emails only new orders; inventory uses earliest because it must see every order
+      properties:
+        group.protocol: consumer       # KIP-848, as in Step 6.8
+    listener:
+      concurrency: 3                   # 2 instances x 3 threads = the topic's 6 partitions
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: 6379        
+hofaa:
+  notification:
+    demo-recipient: customer@hofaa.local   # Step 6.5b: one inbox for every customer until Step 11.15

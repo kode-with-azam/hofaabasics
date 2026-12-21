@@ -100,6 +100,11 @@
         <artifactId>shedlock-provider-jdbc-template</artifactId>
         <version>7.12.0</version>
       </dependency>
+      <dependency>
+        <groupId>org.wiremock</groupId>
+        <artifactId>wiremock-standalone</artifactId>
+        <version>3.13.0</version>              <!-- Step 7.8b: same as the compose fake provider -->
+      </dependency>
     </dependencies>
   </dependencyManagement>
     <!-- Every module gets these (Step 1.6) -->

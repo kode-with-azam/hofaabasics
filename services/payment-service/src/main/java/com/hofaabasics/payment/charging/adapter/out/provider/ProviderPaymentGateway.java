@@ -11,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
+import io.github.resilience4j.retry.annotation.Retry;
 
 @Component
 class ProviderPaymentGateway implements PaymentGateway {
@@ -33,6 +34,7 @@ class ProviderPaymentGateway implements PaymentGateway {
     }
 
     @Override
+    @Retry(name = "paymentProvider")   // Step 7.3: settings in application.yml
     public ChargeResult charge(UUID orderId, String currency, long amountCents) {
         ProviderCharge charge = provider.post().uri("/v1/charges")
                 .header("Idempotency-Key", orderId.toString())          // the provider charges an order at most once

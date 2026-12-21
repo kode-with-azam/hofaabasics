@@ -54,4 +54,20 @@ resilience4j:
     instances:
       storefrontPricing:
         max-concurrent-calls: 10
-        max-wait-duration: 1s        
+        max-wait-duration: 1s  
+  circuitbreaker:
+    circuit-breaker-aspect-order: 2                # Step 7.6: the same layering as payment
+    instances:
+      storefrontPricing:                           # Step 7.7b: inside a customer's request
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        slow-call-duration-threshold: 1500ms       # under the 2 s read timeout, above a cold lookup
+        slow-call-rate-threshold: 80
+        wait-duration-in-open-state: 10s           # a customer is waiting: probe again soon
+        automatic-transition-from-open-to-half-open-enabled: true
+        permitted-number-of-calls-in-half-open-state: 3
+        ignore-exceptions:                         # not storefront's health:
+          - io.github.resilience4j.bulkhead.BulkheadFullException   # we were busy
+          - org.springframework.web.client.HttpClientErrorException  # our request was wrong            

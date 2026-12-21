@@ -36,7 +36,7 @@ spring:
 hofaa:
   clients.storefront:
     base-url: ${STOREFRONT_SERVICE_URL:http://localhost:8091}
-    connect-timeout: 500ms
+    connect-timeout: 1s
     read-timeout: 2s  
   outbox:
     table: orders.outbox            # Step 6.11c: the platform's outbox and relay use this table

@@ -4,7 +4,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,dlqreplay,scheduledtasks,metrics,bulkheads   # Step 6.12; all but health need platform-root
+        include: health,dlqreplay,scheduledtasks,metrics,bulkheads,prometheus   # Step 6.12; all but health need platform-root
 spring:
   application.name: order-service
   datasource:
@@ -50,7 +50,8 @@ hofaa:
       - { name: outbox, table: orders.outbox, where: "published_at < now() - interval '7 days'" }
 resilience4j:
   bulkhead:
+    bulkhead-aspect-order: 3                       # Step 7.6: same layering in every service
     instances:
-      storefrontPricing:                 # Step 7.5: virtual threads put no limit on requests, so we limit the calls
-        max-concurrent-calls: 10         # about storefront's DB pool: never ask for more at once than it can serve
-        max-wait-duration: 1s            # a free slot usually comes within ~100 ms; refuse only when storefront is really stuck        
+      storefrontPricing:
+        max-concurrent-calls: 10
+        max-wait-duration: 1s        

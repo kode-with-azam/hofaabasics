@@ -1,7 +1,7 @@
 server.port: 8082
 logging.pattern.level: "%5p [%X{correlationId:-}]"
 management:
-  endpoints.web.exposure.include: health,circuitbreakers,retries
+  endpoints.web.exposure.include: health,circuitbreakers,retries,bulkheads,prometheus
 spring:
   application.name: payment-service
   datasource:
@@ -39,30 +39,33 @@ hofaa:
       read-timeout: 5s               # card authorisations take 1–3 s; never wait forever (7.1b held threads for 30 s)         
 resilience4j:
   retry:
+    retry-aspect-order: 1                          # Step 7.6: outermost - repeats everything below it
     instances:
       paymentProvider:                             # Step 7.3: blips only; Kafka's error handler covers longer outages
-        max-attempts: 3                            # first try + 2 retries
+        max-attempts: 3
         wait-duration: 200ms
-        enable-exponential-backoff: true           # 200 ms, then 400 ms
+        enable-exponential-backoff: true
         exponential-backoff-multiplier: 2
-        enable-randomized-wait: true               # jitter: each wait is ±50 % random
+        enable-randomized-wait: true
         randomized-wait-factor: 0.5
-        retry-exception-predicate: com.hofaabasics.payment.charging.adapter.out.provider.RetryableProviderError      
+        retry-exception-predicate: com.hofaabasics.payment.charging.adapter.out.provider.RetryableProviderError
   circuitbreaker:
+    circuit-breaker-aspect-order: 2                # Step 7.6: judges each attempt, not each retried charge
     instances:
       paymentProvider:                             # Step 7.4
         sliding-window-type: COUNT_BASED
-        sliding-window-size: 10                    # judge the last 10 calls
-        minimum-number-of-calls: 5                 # ...but only once there are at least 5
-        failure-rate-threshold: 50                 # open at 50 % failures
-        slow-call-duration-threshold: 3s           # a call over 3 s counts as slow
-        slow-call-rate-threshold: 80               # open if 80 % are slow, even when they succeed
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        slow-call-duration-threshold: 3s
+        slow-call-rate-threshold: 80
         wait-duration-in-open-state: 30s
         automatic-transition-from-open-to-half-open-enabled: true
         permitted-number-of-calls-in-half-open-state: 2
         record-failure-predicate: com.hofaabasics.payment.charging.adapter.out.provider.ProviderFault
   bulkhead:
+    bulkhead-aspect-order: 3                       # Step 7.6: innermost - a slot is held only during a call, never during retry's sleep
     instances:
-      paymentProvider:                   # Step 7.5
-        max-concurrent-calls: 5          # 3 listener threads + room for 7.7's retry job
-        max-wait-duration: 0             # full = fail at once; Kafka retries with back-off              
+      paymentProvider:                             # Step 7.5
+        max-concurrent-calls: 5
+        max-wait-duration: 0           

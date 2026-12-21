@@ -13,6 +13,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import io.github.resilience4j.retry.annotation.Retry;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 
 @Component
 class ProviderPaymentGateway implements PaymentGateway {
@@ -37,6 +38,7 @@ class ProviderPaymentGateway implements PaymentGateway {
     @Override
     @Retry(name = "paymentProvider")                                   // Step 7.3
     @CircuitBreaker(name = "paymentProvider")                          // Step 7.4: fail fast while the provider is down
+    @Bulkhead(name = "paymentProvider")                                // Step 7.5: guardrail for 7.7's retry job
     public ChargeResult charge(UUID orderId, String currency, long amountCents) {
         ProviderCharge charge = provider.post().uri("/v1/charges")
                 .header("Idempotency-Key", orderId.toString())          // the provider charges an order at most once

@@ -60,4 +60,9 @@ resilience4j:
         wait-duration-in-open-state: 30s
         automatic-transition-from-open-to-half-open-enabled: true
         permitted-number-of-calls-in-half-open-state: 2
-        record-failure-predicate: com.hofaabasics.payment.charging.adapter.out.provider.ProviderFault        
+        record-failure-predicate: com.hofaabasics.payment.charging.adapter.out.provider.ProviderFault
+  bulkhead:
+    instances:
+      paymentProvider:                   # Step 7.5
+        max-concurrent-calls: 5          # 3 listener threads + room for 7.7's retry job
+        max-wait-duration: 0             # full = fail at once; Kafka retries with back-off              

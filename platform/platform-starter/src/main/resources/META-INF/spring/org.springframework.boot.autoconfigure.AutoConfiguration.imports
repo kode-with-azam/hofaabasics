@@ -10,3 +10,4 @@ com.hofaabasics.platform.events.KafkaErrorHandlingAutoConfiguration
 com.hofaabasics.platform.outbox.OutboxAutoConfiguration
 com.hofaabasics.platform.scheduling.PlatformSchedulingAutoConfiguration
 com.hofaabasics.platform.retention.RetentionAutoConfiguration
+com.hofaabasics.platform.resilience.ResilienceLoggingAutoConfiguration

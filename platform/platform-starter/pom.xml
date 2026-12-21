@@ -104,5 +104,10 @@
       <artifactId>micrometer-core</artifactId>
       <optional>true</optional>
     </dependency>
+    <dependency>
+      <groupId>io.github.resilience4j</groupId>
+      <artifactId>resilience4j-spring-boot4</artifactId>
+      <optional>true</optional>              <!-- Step 7.8a: logging switches on only where a service uses Resilience4j -->
+    </dependency>
   </dependencies>
 </project>

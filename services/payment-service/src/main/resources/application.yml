@@ -32,4 +32,6 @@ spring:
 hofaa:
   clients:
     payment-provider:
-      base-url: ${PAYMENT_PROVIDER_URL:http://localhost:9561}   # WireMock locally (Step 7.1)          
+      base-url: ${PAYMENT_PROVIDER_URL:http://localhost:9561}   # WireMock locally (Step 7.1) 
+      connect-timeout: 1s            # Step 7.2: a healthy provider connects in milliseconds
+      read-timeout: 5s               # card authorisations take 1–3 s; never wait forever (7.1b held threads for 30 s)         

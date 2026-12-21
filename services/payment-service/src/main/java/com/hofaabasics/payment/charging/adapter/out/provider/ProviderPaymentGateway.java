@@ -3,6 +3,7 @@ package com.hofaabasics.payment.charging.adapter.out.provider;
 import com.hofaabasics.payment.charging.domain.port.out.PaymentGateway;
 import java.util.Map;
 import java.util.UUID;
+import java.time.Duration;
 import java.net.http.HttpClient;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,13 +17,18 @@ class ProviderPaymentGateway implements PaymentGateway {
 
     private final RestClient provider;
 
-    ProviderPaymentGateway(@Value("${hofaa.clients.payment-provider.base-url}") String baseUrl) {
-        var http = HttpClient.newBuilder()
-                .version(HttpClient.Version.HTTP_1_1)          // plain HTTP/1.1: no HTTP/2 upgrade offer the server may mishandle
-                .build();                                      // Step 7.1: still NO timeouts, on purpose (7.2)
-        this.provider = RestClient.builder()
+    ProviderPaymentGateway(@Value("${hofaa.clients.payment-provider.base-url}") String baseUrl,
+        @Value("${hofaa.clients.payment-provider.connect-timeout}") Duration connectTimeout,
+        @Value("${hofaa.clients.payment-provider.read-timeout}") Duration readTimeout) {
+            var http = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)          // Step 7.1: WireMock and HTTP/2 upgrade don't mix
+                .connectTimeout(connectTimeout)                // Step 7.2
+                .build();
+            var factory = new JdkClientHttpRequestFactory(http);
+            factory.setReadTimeout(readTimeout);                   // Step 7.2: the whole answer within 5 s, or HttpTimeoutException
+            this.provider = RestClient.builder()
                 .baseUrl(baseUrl)
-                .requestFactory(new JdkClientHttpRequestFactory(http))
+                .requestFactory(factory)
                 .build();
     }
 

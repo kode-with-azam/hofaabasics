@@ -1,7 +1,7 @@
 server.port: 8082
 logging.pattern.level: "%5p [%X{correlationId:-}]"
 management:
-  endpoints.web.exposure.include: health,circuitbreakers,retries,bulkheads,prometheus
+  endpoints.web.exposure.include: health,circuitbreakers,retries,bulkheads,prometheus,metrics,scheduledtasks
 spring:
   application.name: payment-service
   datasource:
@@ -16,7 +16,7 @@ spring:
     hibernate.ddl-auto: validate                     # Flyway creates tables; Hibernate only checks them
     properties.hibernate.jdbc.batch_size: 50
   flyway:
-    schemas: payment 
+    schemas: payment                                 # creates the schema; history lives in it
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
@@ -24,7 +24,7 @@ spring:
       properties:
         group.protocol: consumer
     listener:
-      concurrency: 3                                  # creates the schema; history lives in it
+      concurrency: 3                   # 3 listener threads: at most 3 charges at once from Kafka                                  # creates the schema; history lives in it
   threads.virtual.enabled: true                      # Java 25 virtual threads for request handling
   security:
     oauth2:
@@ -37,6 +37,11 @@ hofaa:
       base-url: ${PAYMENT_PROVIDER_URL:http://localhost:9561}   # WireMock locally (Step 7.1) 
       connect-timeout: 1s            # Step 7.2: a healthy provider connects in milliseconds
       read-timeout: 5s               # card authorisations take 1–3 s; never wait forever (7.1b held threads for 30 s)         
+  shedlock.table: payment.shedlock         # Step 7.7a: turns on the platform's scheduling + lock provider
+  payments.deferred:                       # Step 7.7a: DeferredPaymentsJob
+    batch-size: 20                         # payments per run (one at a time, inside the 5-slot bulkhead)
+    stale-pending: 10m                     # a PENDING untouched this long was dead-lettered: the job adopts it
+    max-attempts: 10                       # after this: stays DEFERRED, logs ERROR, needs a person    
 resilience4j:
   retry:
     retry-aspect-order: 1                          # Step 7.6: outermost - repeats everything below it

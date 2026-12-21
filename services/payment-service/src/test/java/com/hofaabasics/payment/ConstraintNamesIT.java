@@ -38,7 +38,7 @@ class ConstraintNamesIT {
 
     @Test
     void everyBusinessTableHasTheStandardColumns() throws Exception {
-        assertThat(StandardColumns.violations(dataSource, Set.of(), "payment"))   // "payment" in payment-service
+        assertThat(StandardColumns.violations(dataSource, Set.of("payment.shedlock"), "payment"))   // shedlock: ShedLock's own lock table, no audit columns
                 .as("add the standard columns, or exempt the table here with a reason")
                 .isEmpty();
     }

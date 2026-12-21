@@ -35,8 +35,12 @@ class ProviderRetryLogging {
         return new RegistryEventConsumer<>() {
             @Override
             public void onEntryAddedEvent(EntryAddedEvent<CircuitBreaker> added) {
-                added.getAddedEntry().getEventPublisher().onStateTransition(e -> log.warn("Circuit {}: {}",
-                        e.getCircuitBreakerName(), e.getStateTransition()));
+                var events = added.getAddedEntry().getEventPublisher();
+                events.onStateTransition(e -> log.warn("Circuit {}: {}", e.getCircuitBreakerName(), e.getStateTransition()));
+                events.onFailureRateExceeded(e -> log.warn("Circuit {}: failure rate {}% is over the threshold",       // why it opens
+                        e.getCircuitBreakerName(), e.getFailureRate()));
+                events.onSlowCallRateExceeded(e -> log.warn("Circuit {}: slow-call rate {}% is over the threshold",
+                        e.getCircuitBreakerName(), e.getSlowCallRate()));
             }
             @Override public void onEntryRemovedEvent(EntryRemovedEvent<CircuitBreaker> removed) { }
             @Override public void onEntryReplacedEvent(EntryReplacedEvent<CircuitBreaker> replaced) { }
